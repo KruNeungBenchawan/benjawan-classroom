@@ -154,7 +154,7 @@
         if (
           !existingIds.has(item.id) &&
           (item.id.startsWith("thai-slide-") ||
-            ["onet-m3-2569", "onet-p6-2569", "m3-slide-2568-html", "m3-exam-2568-pdf", "thai-vocab-p1-p6", "thai-lit-m1-m3"].includes(item.id))
+            ["onet-m3-2569", "onet-p6-2569", "m3-slide-2568-html", "m3-exam-2568-pdf", "thai-vocab-p1-p6", "thai-lit-m1-m3", "thai-games-p1-m3"].includes(item.id))
         ) {
           parsed.resources.unshift(item);
         }
@@ -163,10 +163,27 @@
       if (savedVocab && typeof savedVocab.url === "string" && savedVocab.url.includes("script.google.com")) {
         savedVocab.url = "vocab-p1-p6/index.html";
       }
+      const savedLit = parsed.resources.find((r) => r.id === "thai-lit-m1-m3");
+      const defaultLit = defaults.resources.find((r) => r.id === "thai-lit-m1-m3");
+      if (savedLit && defaultLit) {
+        savedLit.title = defaultLit.title;
+        savedLit.description = defaultLit.description;
+      }
+      const savedGames = parsed.resources.find((r) => r.id === "thai-games-p1-m3");
+      const defaultGames = defaults.resources.find((r) => r.id === "thai-games-p1-m3");
+      if (savedGames && defaultGames) {
+        savedGames.title = defaultGames.title;
+        savedGames.description = defaultGames.description;
+        savedGames.date = defaultGames.date;
+      }
       if (Array.isArray(parsed.announcements)) {
         const annIds = new Set(parsed.announcements.map((a) => a.id));
         defaults.announcements.forEach((a) => {
           if (!annIds.has(a.id)) parsed.announcements.unshift(a);
+          else if (a.id === "ann-3" || a.id === "ann-4") {
+            const targetAnn = parsed.announcements.find((x) => x.id === a.id);
+            if (targetAnn) { targetAnn.title = a.title; targetAnn.content = a.content; targetAnn.date = a.date; }
+          }
         });
       }
       // Auto-migrate old placeholder profile to official profile
@@ -457,7 +474,7 @@
   }
 
   function getCardChibiThumb(item) {
-    if (item.id === "thai-lit-m1-m3") return "literature-m1-m3/images/cover-all.jpg";
+    if (item.id === "thai-lit-m1-m3") return "assets/chibi-mascot.jpg";
     if (item.id === "thai-vocab-p1-p6") return "assets/chibi-student-boy.jpg";
     if ((item.subject || "").includes("ประวัติศาสตร์")) return "assets/chibi-history.jpg";
     if (item.category === "games") return "assets/chibi-games.jpg";

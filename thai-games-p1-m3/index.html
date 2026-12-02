@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ห้องเกมภาษาไทย ป.1–ม.3 | ห้องเรียนครูเบ็ญจวรรณ</title>
+  <link rel="icon" type="image/png" href="../assets/logo-kruneung.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Brand Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <img src="../assets/logo-kruneung.png" alt="โลโก้ห้องเรียนครูเบ็ญจวรรณ" class="brand-logo" />
+        <div class="brand-text">
+          <strong>ห้องเรียนครูเบ็ญจวรรณ</strong>
+          <span>โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="homeSoundBtn" class="pill-toggle" aria-pressed="true">
+          🔔 เสียงเชียร์: เปิด
+        </button>
+        <a href="../index.html" class="home-portal-link">🏠 กลับหน้าหลักห้องเรียน</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SCREEN 1: HOME -->
+    <section id="scrHome" class="scr on" aria-label="หน้าแรก ห้องเกมภาษาไทย">
+      <div class="hero">
+        <div class="hero-badge">🎮 GAME SHOW ห้องเรียนภาษาไทย</div>
+        <h1>ห้องเกม <span>ภาษาไทย</span> ป.1–ม.3</h1>
+        <p class="hero-sub">
+          ครบทุกชั้น ป.1–ม.3 ชั้นละ 2 เกม (รวม 18 เกม หลักภาษา + วรรณคดี) เล่นได้ทั้งขึ้นจอทีวีและมือถือ
+        </p>
+
+        <div class="mode-bar">
+          <div class="modes" role="group" aria-label="เลือกโหมดการเล่น">
+            <button type="button" id="modeSoloBtn" class="active" data-mode="solo">👤 เล่นเดี่ยว</button>
+            <button type="button" id="modeTeamsBtn" data-mode="teams">👥 แข่ง 2 ทีม</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="filterPanel" class="filter-panel" aria-label="กรองเกมตามระดับชั้น">
+        <div class="filter-top-row">
+          <div id="groupFilters" class="filter-row" role="group" aria-label="ช่วงชั้น">
+            <button type="button" class="filter-btn active" data-group="all">🎮 ทั้งหมด (18)</button>
+            <button type="button" class="filter-btn" data-group="p1-p3">🌱 ประถมต้น (ป.1–ป.3)</button>
+            <button type="button" class="filter-btn" data-group="p4-p6">🌻 ประถมปลาย (ป.4–ป.6)</button>
+            <button type="button" class="filter-btn" data-group="m1-m3">🚀 มัธยมต้น (ม.1–ม.3)</button>
+          </div>
+          <span id="filterCount" class="filter-count">แสดง 18 เกม</span>
+        </div>
+        <div id="gradeFilters" class="filter-row filter-grades" role="group" aria-label="ระดับชั้น">
+          <button type="button" class="filter-btn filter-grade active" data-grade="all">ทุกชั้น</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.1">ป.1</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.2">ป.2</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.3">ป.3</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.4">ป.4</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.5">ป.5</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ป.6">ป.6</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ม.1">ม.1</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ม.2">ม.2</button>
+          <button type="button" class="filter-btn filter-grade" data-grade="ม.3">ม.3</button>
+        </div>
+      </div>
+
+      <div id="gameGrid" class="game-grid"></div>
+
+      <footer class="home-footer">
+        <p>จัดทำเพื่อการเรียนรู้วิชาภาษาไทย • ห้องเรียนครูเบ็ญจวรรณ โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2</p>
+      </footer>
+    </section>
+
+    <!-- SCREEN 2: INTRO -->
+    <section id="scrIntro" class="scr" aria-label="รายละเอียดและวิธีเล่นเกม">
+      <div class="card intro-card">
+        <div class="intro-art-col">
+          <div id="introArt" class="intro-art-box"></div>
+        </div>
+        <div class="intro-info-col">
+          <div class="intro-badges">
+            <span id="introGrade" class="grade-pill">ป.1</span>
+            <span class="show-pill">พร้อมเล่นขึ้นจอ</span>
+          </div>
+          <h2 id="introTitle">ชื่อเกม</h2>
+          <p id="introSub" class="intro-sub"></p>
+
+          <div class="cur-box">
+            <h3>📌 ตัวชี้วัดตามหลักสูตร</h3>
+            <p><strong>ระหว่างทาง:</strong> <span id="introMid"></span></p>
+            <p><strong>ปลายทาง:</strong> <span id="introEnd"></span></p>
+          </div>
+
+          <div class="rules-box">
+            <h3>🎯 วิธีเล่น</h3>
+            <ol id="introRules"></ol>
+          </div>
+
+          <div class="intro-mode-row">
+            <span class="mode-label">โหมดที่เลือก:</span>
+            <div class="modes modes-dark" role="group" aria-label="เปลี่ยนโหมดการเล่น">
+              <button type="button" id="introModeSoloBtn" class="active" data-mode="solo">👤 เล่นเดี่ยว</button>
+              <button type="button" id="introModeTeamsBtn" data-mode="teams">👥 แข่ง 2 ทีม</button>
+            </div>
+          </div>
+
+          <div class="intro-actions">
+            <button type="button" id="introPlayBtn" class="btn-game btn-yellow">▶ เริ่มเล่นเลย!</button>
+            <button type="button" id="introBackBtn" class="btn-game btn-ghost">← กลับหน้าหลัก</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAME STAGE -->
+    <section id="scrStage" class="scr" aria-label="เวทีแข่งขันเกมภาษาไทย">
+      <div class="hud">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button type="button" id="stageBackBtn" class="hud-back" title="ออกจากเกมกลับหน้าหลัก">← ออก</button>
+            <span id="stageGrade" class="grade-pill">ป.1</span>
+            <h2 id="stageTitle" class="hud-title">ชื่อเกม</h2>
+            <span id="stageProgress" class="progress-pill">1 / 8</span>
+          </div>
+          <div class="hud-right">
+            <div id="scoreHud" class="score-hud"></div>
+            <button type="button" id="stageSoundBtn" class="pill-toggle pill-toggle-sm" aria-pressed="true">
+              🔔 เสียงเชียร์: เปิด
+            </button>
+          </div>
+        </div>
+        <div class="timer-row">
+          <div class="tbar-track">
+            <div id="timerBar" class="tbar" style="width: 100%"></div>
+          </div>
+          <span id="timerText" class="timer-text">⏱ 40 วินาที</span>
+        </div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner hidden" aria-live="polite"></div>
+
+      <div id="stageBody" class="stage-body"></div>
+
+      <div id="feedbackBar" class="feedback-bar hidden" aria-live="polite">
+        <div id="feedbackMsg" class="feedback-msg"></div>
+        <button type="button" id="nextBtn" class="btn-game btn-yellow">ไปต่อ ➜</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: END SUMMARY -->
+    <section id="scrEnd" class="scr" aria-label="สรุปผลคะแนน">
+      <div class="card end-card">
+        <div id="endTrophy" class="end-trophy"></div>
+        <div id="endStars" class="end-stars" aria-label="ระดับดาว">★★★</div>
+        <h2 id="endHeadline">สุดยอดแชมป์!</h2>
+        <p id="endSub" class="end-sub"></p>
+
+        <div id="endScoreboard" class="end-scoreboard"></div>
+        <div id="endStats" class="end-stats"></div>
+
+        <div class="end-actions">
+          <button type="button" id="endReplayBtn" class="btn-game btn-yellow">↻ เล่นอีกครั้ง</button>
+          <button type="button" id="endHomeBtn" class="btn-game btn-blue">🎮 เลือกเกมอื่น</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="svg-art.js?v=2"></script>
+  <script src="sound.js?v=2"></script>
+  <script src="data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

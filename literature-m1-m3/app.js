@@ -1,6 +1,6 @@
 (() => {
   const DATA = window.LIT_DATA;
-  const STORAGE_KEY = "benjawan_lit_m1m3_v1";
+  const STORAGE_KEY = "benjawan_lit_m1m3_v2";
 
   const defaultProgress = {
     studentName: "นักเรียนคนเก่ง",
@@ -18,17 +18,17 @@
   let progress = loadProgress();
 
   const viewState = {
-    route: "home", // home | media | detail | games | certificate
-    mediaGrade: "all",
-    mediaSearch: "",
+    route: "home", // home | lessons | detail | games | certificate
+    lessonsGrade: "all",
+    lessonsSearch: "",
     detailTopicId: null,
     erawanStep: 0,
+    routeRegionIdx: 0,
     gameGrade: "all",
     activeGame: null, // null | quiz | vocab | timeline | detective
-    lightbox: { open: false, list: [], index: 0, zoom: 100 }
+    slides: { open: false, topicId: null, index: 0, fontScale: 100, showAnswer: false }
   };
 
-  // Game runtime state
   const gameState = {
     quiz: null,
     vocab: null,
@@ -40,7 +40,7 @@
 
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("benjawan_lit_m1m3_v1");
       if (!raw) return { ...defaultProgress };
       const parsed = JSON.parse(raw);
       return {
@@ -84,7 +84,6 @@
     return "ม.1–ม.3";
   }
 
-  // Web Audio API Sound Effects
   function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
     if (!progress.soundEnabled) return;
     try {
@@ -105,25 +104,20 @@
       osc.start(start);
       osc.stop(start + duration + 0.02);
     } catch {
-      // Ignore audio restriction errors
+      // Ignore audio errors
     }
   }
 
-  function sfxClick() {
-    playTone(540, 0.06, "triangle");
-  }
-
+  function sfxClick() { playTone(540, 0.06, "triangle"); }
   function sfxGood() {
     playTone(523.25, 0.1, "sine", 0);
     playTone(659.25, 0.12, "sine", 0.07);
     playTone(783.99, 0.16, "sine", 0.14);
   }
-
   function sfxBad() {
     playTone(260, 0.14, "sawtooth", 0);
     playTone(195, 0.18, "sawtooth", 0.1);
   }
-
   function sfxCelebrate() {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 0.18, "triangle", idx * 0.08));
     spawnConfetti();
@@ -154,7 +148,7 @@
       if (thVoice) utter.voice = thVoice;
       window.speechSynthesis.speak(utter);
     } catch {
-      // Ignore speech errors
+      // Ignore TTS errors
     }
   }
 
@@ -169,10 +163,9 @@
     document.getElementById("headerStars").textContent = progress.stars;
     document.getElementById("headerAvatar").textContent = progress.avatar;
     document.getElementById("headerStudentName").textContent = progress.studentName;
-    const soundBtn = document.getElementById("soundBtn");
-    soundBtn.innerHTML = progress.soundEnabled ? "🔊 <span>เสียง</span>" : "🔇 <span>ปิดเสียง</span>";
+    document.getElementById("soundBtn").innerHTML = progress.soundEnabled ? "🔊 <span>เสียง</span>" : "🔇 <span>ปิดเสียง</span>";
 
-    const routeForNav = viewState.route === "detail" ? "media" : viewState.route;
+    const routeForNav = viewState.route === "detail" ? "lessons" : viewState.route;
     document.querySelectorAll("[data-route]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.route === routeForNav);
     });
@@ -181,11 +174,12 @@
   function navigate(route, opts = {}) {
     sfxClick();
     viewState.route = route;
-    if (opts.mediaGrade) viewState.mediaGrade = opts.mediaGrade;
+    if (opts.lessonsGrade) viewState.lessonsGrade = opts.lessonsGrade;
     if (opts.gameGrade) viewState.gameGrade = opts.gameGrade;
     if (opts.detailTopicId) {
       viewState.detailTopicId = opts.detailTopicId;
       viewState.erawanStep = 0;
+      viewState.routeRegionIdx = 0;
     }
     if (opts.activeGame !== undefined) viewState.activeGame = opts.activeGame;
     syncHeader();
@@ -193,135 +187,268 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // ===== Lightbox / Presentation Viewer =====
-  function openLightbox(list, startIndex = 0) {
+  // ===== Classroom Interactive Slide Presenter =====
+  function openSlides(topicId) {
     sfxClick();
-    viewState.lightbox = { open: true, list, index: startIndex, zoom: 100 };
-    renderLightbox();
+    viewState.slides = { open: true, topicId, index: 0, fontScale: 100, showAnswer: false };
+    renderSlideModal();
   }
 
-  function renderLightbox() {
-    const modal = document.getElementById("posterModal");
-    if (!viewState.lightbox.open || !viewState.lightbox.list.length) {
+  function buildTopicSlides(t) {
+    return [
+      {
+        tag: `สไลด์ 1/5 • ข้อมูลพื้นฐาน (${gradeLabel(t.grade)})`,
+        title: `${t.icon} ${t.title}`,
+        html: `
+          <p style="font-size:1.12em; color:#475569; margin:0 0 14px;">${escapeHtml(t.subtitle)}</p>
+          <div class="study-meta-grid" style="margin-top:0;">
+            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
+              <strong style="color:#1e527c;">✍️ ผู้แต่ง:</strong><br/>${escapeHtml(t.author)}
+            </div>
+            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
+              <strong style="color:#1e527c;">⏳ สมัย:</strong><br/>${escapeHtml(t.era)}
+            </div>
+            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
+              <strong style="color:#1e527c;">📜 ลักษณะคำประพันธ์:</strong><br/>${escapeHtml(t.verseForm)}
+            </div>
+          </div>
+          <div class="box-card" style="margin-top:14px; padding:14px; box-shadow:none; background:#fffbeb; border-color:#f59e0b;">
+            <strong>ความเป็นมาและจุดประสงค์:</strong> ${escapeHtml(t.background)}
+          </div>
+        `
+      },
+      {
+        tag: `สไลด์ 2/5 • ลำดับเนื้อเรื่องสำคัญ`,
+        title: `🧭 แผนผังเรื่อง: ${t.title}`,
+        html: `
+          <p style="margin:0 0 12px;">${escapeHtml(t.summary)}</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+            ${t.storySteps
+              .map(
+                (s, i) => `
+              <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-left:5px solid #1e527c; border-radius:12px; padding:10px 12px;">
+                <strong>ขั้นที่ ${i + 1}:</strong> ${escapeHtml(s.replace(/^\d+\.\s*/, ""))}
+              </div>`
+              )
+              .join("")}
+          </div>
+        `
+      },
+      {
+        tag: `สไลด์ 3/5 • ตัวละครและบทเด่น`,
+        title: `👥 ตัวละคร & วรรคทองชวนจำ`,
+        html: `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:14px;">
+            ${t.characters
+              .map(
+                (c) => `
+              <div style="background:#f0f9ff; border:1.5px solid #93c5fd; border-radius:14px; padding:10px 12px;">
+                <strong style="color:#143857;">${escapeHtml(c.name)}</strong> (${escapeHtml(c.role)})
+                <div style="font-size:0.9em; color:#334155; margin-top:4px;">${escapeHtml(c.trait)}</div>
+              </div>`
+              )
+              .join("")}
+          </div>
+          ${t.keyQuotes
+            .slice(0, 2)
+            .map(
+              (q) => `
+            <div class="quote-card" style="margin-bottom:8px;">
+              <div class="quote-text">“${escapeHtml(q.quote)}”</div>
+              <div style="font-size:0.92em;"><strong>ถอดความ:</strong> ${escapeHtml(q.meaning)}</div>
+            </div>`
+            )
+            .join("")}
+        `
+      },
+      {
+        tag: `สไลด์ 4/5 • ประเมินคุณค่า & ออกสอบบ่อย`,
+        title: `💎 คุณค่า 4 ด้าน และจุดเน้นเตรียมสอบ`,
+        html: `
+          <div class="values-grid" style="margin-bottom:12px;">
+            <div class="val-card val-content"><strong>ด้านเนื้อหา</strong>${escapeHtml(t.values.content)}</div>
+            <div class="val-card val-literary"><strong>ด้านวรรณศิลป์</strong>${escapeHtml(t.values.literary)}</div>
+            <div class="val-card val-social"><strong>ด้านสังคม</strong>${escapeHtml(t.values.social)}</div>
+            <div class="val-card val-moral"><strong>ข้อคิดประยุกต์ใช้</strong>${escapeHtml(t.values.moral)}</div>
+          </div>
+          <div style="background:#fef3c7; border:2px solid #d97706; border-radius:14px; padding:12px 14px;">
+            <strong>⭐ จุดเน้นออกสอบบ่อย:</strong>
+            <ul style="margin:6px 0 0; padding-left:20px;">
+              ${t.examTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+      },
+      {
+        tag: `สไลด์ 5/5 • คำศัพท์ & คำถามชวนคิดหน้าชั้นเรียน`,
+        title: `📖 คลังคำศัพท์ & คำถามอภิปราย`,
+        html: `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-bottom:16px;">
+            ${t.vocab
+              .slice(0, 6)
+              .map(
+                (v) => `
+              <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:12px; padding:8px 11px;">
+                <strong style="color:#78350f;">${escapeHtml(v.word)}</strong>: ${escapeHtml(v.meaning)}
+              </div>`
+              )
+              .join("")}
+          </div>
+          <div style="background:#eff6ff; border:2px solid #1d4ed8; border-radius:16px; padding:14px 16px;">
+            <div style="font-family:'Mali',sans-serif; font-weight:700; color:#1e3a8a; margin-bottom:8px;">
+              💬 คำถามชวนคิด: ${escapeHtml(t.discussionQ.q)}
+            </div>
+            <button type="button" class="cta-btn btn-primary" id="smToggleAnsBtn" style="padding:7px 14px; font-size:0.86rem;">
+              ${viewState.slides.showAnswer ? "🙈 ซ่อนแนวคำตอบ" : "👁️ เปิดแนวคำตอบสำหรับครู"}
+            </button>
+            ${
+              viewState.slides.showAnswer
+                ? `<div style="margin-top:10px; background:#ffffff; border-radius:12px; padding:10px 12px; border:1.5px solid #93c5fd;"><strong>แนวคำตอบ:</strong> ${escapeHtml(t.discussionQ.a)}</div>`
+                : ""
+            }
+          </div>
+        `
+      }
+    ];
+  }
+
+  function renderSlideModal() {
+    const modal = document.getElementById("slideModal");
+    if (!viewState.slides.open) {
       modal.classList.add("hidden");
       return;
     }
     modal.classList.remove("hidden");
-    const { list, index, zoom } = viewState.lightbox;
-    const item = list[index];
-    document.getElementById("pmTitle").textContent = item.title || item.caption || "สื่อภาพวรรณคดีไทย";
-    document.getElementById("pmCounter").textContent = `${index + 1} / ${list.length}`;
-    document.getElementById("pmCaption").textContent = item.category ? `${item.category} — ${item.title}` : (item.caption || item.title || "");
-    document.getElementById("pmZoomResetBtn").textContent = `${zoom}%`;
+    const topic = DATA.TOPICS.find((t) => t.id === viewState.slides.topicId) || DATA.TOPICS[0];
+    const slides = buildTopicSlides(topic);
+    const cur = slides[viewState.slides.index];
+    document.getElementById("smTopicTitle").textContent = `${topic.icon} สไลด์สอน: ${topic.title} (${gradeLabel(topic.grade)})`;
+    document.getElementById("smCounter").textContent = `${viewState.slides.index + 1} / ${slides.length}`;
 
-    const img = document.getElementById("pmImage");
-    const stage = document.getElementById("pmStage");
-    img.src = item.src;
-    img.alt = item.title || item.caption || "สื่อภาพวรรณคดี";
-    if (zoom === 100) {
-      stage.classList.remove("zoomed");
-      img.style.width = "";
-      img.style.maxHeight = "82vh";
-      img.style.maxWidth = "100%";
-    } else {
-      stage.classList.add("zoomed");
-      img.style.maxHeight = "none";
-      img.style.maxWidth = "none";
-      img.style.width = `${zoom}%`;
-    }
+    const canvas = document.getElementById("smCanvas");
+    canvas.style.fontSize = `${viewState.slides.fontScale}%`;
+    canvas.innerHTML = `
+      <div>
+        <span class="slide-header-tag">${escapeHtml(cur.tag)}</span>
+        <h2 style="margin:10px 0 12px; color:#143857; font-size:1.65em;">${escapeHtml(cur.title)}</h2>
+        <div>${cur.html}</div>
+      </div>
+      <div class="slide-footer-bar">
+        <span>ห้องเรียนครูเบ็ญจวรรณ • อาณาจักรวรรณคดีไทย ม.1–ม.3</span>
+        <div class="slide-dots">
+          ${slides.map((_, i) => `<span class="slide-dot ${i === viewState.slides.index ? "active" : ""}"></span>`).join("")}
+        </div>
+      </div>
+    `;
   }
 
-  function stepLightbox(delta) {
-    if (!viewState.lightbox.open) return;
-    const len = viewState.lightbox.list.length;
-    viewState.lightbox.index = (viewState.lightbox.index + delta + len) % len;
-    viewState.lightbox.zoom = 100;
+  function stepSlides(delta) {
+    if (!viewState.slides.open) return;
     sfxClick();
-    renderLightbox();
+    viewState.slides.index = (viewState.slides.index + delta + 5) % 5;
+    viewState.slides.showAnswer = false;
+    renderSlideModal();
   }
 
-  function zoomLightbox(delta) {
-    if (!viewState.lightbox.open) return;
-    const next = Math.min(225, Math.max(100, viewState.lightbox.zoom + delta));
-    viewState.lightbox.zoom = next;
-    renderLightbox();
-  }
-
-  function closeLightbox() {
-    viewState.lightbox.open = false;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-    renderLightbox();
+  function closeSlides() {
+    viewState.slides.open = false;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    renderSlideModal();
   }
 
   // ===== Render Views =====
   function render() {
     const main = document.getElementById("appMain");
-    if (viewState.route === "home") {
-      main.innerHTML = renderHomeView();
-    } else if (viewState.route === "media") {
-      main.innerHTML = renderMediaView();
-    } else if (viewState.route === "detail") {
-      main.innerHTML = renderDetailView();
-    } else if (viewState.route === "games") {
-      main.innerHTML = renderGamesView();
-    } else if (viewState.route === "certificate") {
-      main.innerHTML = renderCertificateView();
-    }
+    if (viewState.route === "home") main.innerHTML = renderHomeView();
+    else if (viewState.route === "lessons") main.innerHTML = renderLessonsView();
+    else if (viewState.route === "detail") main.innerHTML = renderDetailView();
+    else if (viewState.route === "games") main.innerHTML = renderGamesView();
+    else if (viewState.route === "certificate") main.innerHTML = renderCertificateView();
   }
 
   function renderHomeView() {
-    const gradeCardsHtml = DATA.GRADES.map(
-      (g) => `
-      <article class="grade-card ${g.accentClass}">
-        <div class="grade-thumbs">
-          <button type="button" class="grade-thumb-btn" data-open-single="${escapeHtml(g.cover)}" data-single-title="ปก${escapeHtml(g.title)}">
-            <img src="${escapeHtml(g.cover)}" alt="ปก${escapeHtml(g.title)}" />
-          </button>
-          <button type="button" class="grade-thumb-btn" data-open-single="${escapeHtml(g.toc)}" data-single-title="สารบัญ${escapeHtml(g.title)}">
-            <img src="${escapeHtml(g.toc)}" alt="สารบัญ${escapeHtml(g.title)}" />
-          </button>
-        </div>
-        <div>
-          <span class="grade-pill">${escapeHtml(g.label)} • ${escapeHtml(g.themeName)} • ${g.topicCount} เรื่องสำคัญ</span>
-          <h3>${escapeHtml(g.title)}</h3>
-          <p>${escapeHtml(g.subtitle)}</p>
-        </div>
-        <div class="grade-card-actions">
-          <button type="button" class="cta-btn btn-soft" data-go-media="${escapeHtml(g.id)}">📖 ดูสื่อ ${escapeHtml(g.label)}</button>
-          <button type="button" class="cta-btn btn-primary" data-quick-quiz="${escapeHtml(g.id)}">🎯 ควิซ ${escapeHtml(g.label)}</button>
-        </div>
-      </article>`
-    ).join("");
+    const gradeCardsHtml = DATA.GRADES.map((g) => {
+      const gradeTopics = DATA.TOPICS.filter((t) => t.grade === g.id);
+      return `
+        <article class="grade-card ${g.accentClass}">
+          <div class="grade-card-head">
+            <div class="grade-head-icon">${g.icon}</div>
+            <div>
+              <div style="font-size:0.78rem; font-weight:700; opacity:0.9;">${escapeHtml(g.label)} • ครบ ${gradeTopics.length} เรื่อง</div>
+              <h3 style="margin:0; font-size:1.18rem;">${escapeHtml(g.title)}</h3>
+            </div>
+          </div>
+          <div class="grade-card-body">
+            <p style="margin:0; font-size:0.88rem; color:#475569;">${escapeHtml(g.subtitle)}</p>
+            <div class="toc-list">
+              ${gradeTopics
+                .map(
+                  (t, idx) => `
+                <button type="button" class="toc-item-btn" data-open-detail="${escapeHtml(t.id)}">
+                  <span>${idx + 1}. ${t.icon} ${escapeHtml(t.title)}</span>
+                  <span style="color:#64748b;">→</span>
+                </button>`
+                )
+                .join("")}
+            </div>
+            <div class="grade-card-actions">
+              <button type="button" class="cta-btn btn-soft" data-go-lessons="${escapeHtml(g.id)}">📚 ดูทั้งหมด</button>
+              <button type="button" class="cta-btn btn-primary" data-quick-quiz="${escapeHtml(g.id)}">🎯 ควิซ ${escapeHtml(g.label)}</button>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
 
     return `
-      <section class="hero-grid">
+      <section class="hero-showcase">
         <div>
-          <span class="hero-badge">✨ สื่อการสอน + เกมออนไลน์ วิชาภาษาไทย (ม.1–ม.3)</span>
+          <span class="hero-badge">✨ สื่อการสอน &amp; เกมออนไลน์ต้นฉบับ • ห้องเรียนครูเบ็ญจวรรณ</span>
           <h2 class="hero-title">อาณาจักรวรรณคดีไทย ม.1–ม.3</h2>
           <p class="hero-desc">
-            รวบรวมโปสเตอร์สรุปเนื้อหา ศัพทานุกรม และ Mind Mapping ครบทั้ง 24 แผ่น พร้อมโหมดสอนขึ้นจอและเกมฝึกทักษะ 4 ด่านสำหรับนักเรียนห้องเรียนครูเบ็ญจวรรณ
+            คลังบทเรียนวรรณคดีไทยฉบับเจาะลึกครบทั้ง 19 เรื่อง พร้อมแผนผังลำดับเหตุการณ์ บทเด่นถอดความ คุณค่า 4 ด้าน โหมดสไลด์สอนขึ้นจอ และเกมฝึกทักษะ 4 ด่าน
           </p>
           <div class="hero-stats">
-            <span class="stat-chip">🖼️ 24 สื่อภาพอินโฟกราฟิก</span>
-            <span class="stat-chip">📚 15 เรื่องเด่น ม.1–ม.3</span>
-            <span class="stat-chip">🎮 4 เกมฝึกทักษะ</span>
-            <span class="stat-chip">📝 45 ข้อสอบ &amp; 54 คำศัพท์</span>
+            <span class="stat-chip">📚 19 เรื่องครบหลักสูตร ม.1–ม.3</span>
+            <span class="stat-chip">🖥️ สไลด์สอน 95 หน้า (5 หน้า/เรื่อง)</span>
+            <span class="stat-chip">📝 57 ข้อสอบ &amp; 66 คำศัพท์</span>
+            <span class="stat-chip">🎮 4 เกม + เกียรติบัตร</span>
           </div>
           <div class="hero-actions">
-            <button type="button" class="cta-btn btn-primary" id="heroMediaBtn">📚 เปิดคลังสื่อภาพ &amp; สอนขึ้นจอ</button>
+            <button type="button" class="cta-btn btn-primary" id="heroLessonsBtn">📚 เข้าคลังบทเรียน 19 เรื่อง</button>
             <button type="button" class="cta-btn btn-secondary" id="heroGamesBtn">🎮 เข้าโซนเกมวรรณคดี</button>
           </div>
         </div>
-        <div class="hero-poster-wrap" id="heroCoverPoster" title="คลิกเพื่อขยายดูภาพปกรวม">
-          <img src="images/cover-all.jpg" alt="สรุปวรรณคดี ชั้น ม.1 - ม.3" />
-          <span class="poster-zoom-hint">🔍 คลิกขยายดูภาพ</span>
+
+        <div class="hero-art-card">
+          <svg class="hero-art-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
+            <path d="M26 42C26 36 32 33 40 35L60 40L80 35C88 33 94 36 94 42V82C94 86 89 88 82 86L60 80L38 86C31 88 26 86 26 82V42Z" fill="#FFFFFF" stroke="#1E527C" stroke-width="3" />
+            <line x1="60" y1="40" x2="60" y2="80" stroke="#1E527C" stroke-width="2.5" />
+            <line x1="34" y1="48" x2="52" y2="51" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="34" y1="57" x2="52" y2="60" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="34" y1="66" x2="50" y2="69" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="68" y1="51" x2="86" y2="48" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="68" y1="60" x2="86" y2="57" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="70" y1="69" x2="86" y2="66" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M60 18L64 27L74 28L66 34L68 43L60 38L52 43L54 34L46 28L56 27L60 18Z" fill="#FBBF24" stroke="#B45309" stroke-width="2" />
+          </svg>
+          <div class="hero-art-title">สารบัญวรรณคดีไทย ม.1–ม.3</div>
+          <div class="hero-art-pills">
+            <button type="button" class="hero-grade-mini" data-go-lessons="m1">
+              <strong>ม.1</strong><span>8 เรื่อง</span>
+            </button>
+            <button type="button" class="hero-grade-mini" data-go-lessons="m2">
+              <strong>ม.2</strong><span>6 เรื่อง</span>
+            </button>
+            <button type="button" class="hero-grade-mini" data-go-lessons="m3">
+              <strong>ม.3</strong><span>5 เรื่อง</span>
+            </button>
+          </div>
         </div>
       </section>
 
       <div class="section-heading">
-        <h2><span>🧭</span> เลือกสำรวจตามระดับชั้น (ปก + สารบัญ + เนื้อหาครบชุด)</h2>
+        <h2><span>🧭</span> สารบัญบทเรียนแยกตามระดับชั้น (คลิกชื่อเรื่องเพื่ออ่านเจาะลึก)</h2>
       </div>
       <section class="grades-grid">
         ${gradeCardsHtml}
@@ -337,38 +464,10 @@
 
   function renderGameCardsGrid() {
     const games = [
-      {
-        id: "quiz",
-        emoji: "⚔️",
-        bg: "bg-q",
-        title: "1. ศึกชิงจ้าววรรณคดี",
-        desc: "ตอบคำถาม 4 ตัวเลือก 10 ข้อต่อรอบ พร้อมระบบ Combo และคำอธิบายเฉลยละเอียด",
-        meta: `สถิติสูงสุด: ${progress.quizBest}/10`
-      },
-      {
-        id: "vocab",
-        emoji: "🃏",
-        bg: "bg-v",
-        title: "2. จับคู่ศัพทานุกรม & แฟลชการ์ด",
-        desc: "ทายความหมายคำศัพท์วรรณคดี 54 คำ พร้อมปุ่มฟังเสียงอ่านภาษาไทย",
-        meta: `พิชิตแล้ว: ${progress.matchCleared} รอบ`
-      },
-      {
-        id: "timeline",
-        emoji: "🧭",
-        bg: "bg-t",
-        title: "3. เรียงร้อยลำดับเหตุการณ์",
-        desc: "เรียงลำดับเหตุการณ์และเส้นทางเดินเรือ 6 ภารกิจสำคัญจากสื่อภาพ",
-        meta: `สำเร็จ: ${progress.timelineCleared.length}/6 ภารกิจ`
-      },
-      {
-        id: "detective",
-        emoji: "🔎",
-        bg: "bg-d",
-        title: "4. นักสืบวรรณคดี",
-        desc: "อ่านคำใบ้ทีละข้อแล้วทายชื่อเรื่องหรือตัวละคร ยิ่งตอบไว ยิ่งได้ดาวเยอะ!",
-        meta: `ไขคดีแล้ว: ${progress.detectiveCleared} คดี`
-      }
+      { id: "quiz", emoji: "⚔️", bg: "bg-q", title: "1. ศึกชิงจ้าววรรณคดี", desc: "ตอบคำถาม 4 ตัวเลือกจากคลัง 57 ข้อ ครบทั้ง 19 เรื่อง พร้อม Combo และคำอธิบายเฉลย", meta: `สถิติสูงสุด: ${progress.quizBest}/10` },
+      { id: "vocab", emoji: "🃏", bg: "bg-v", title: "2. จับคู่ศัพทานุกรม & แฟลชการ์ด", desc: "ทายความหมายคำศัพท์วรรณคดี 66 คำ พร้อมเสียงอ่านภาษาไทยและโหมดการ์ดทบทวน", meta: `พิชิตแล้ว: ${progress.matchCleared} รอบ` },
+      { id: "timeline", emoji: "🧭", bg: "bg-t", title: "3. เรียงร้อยลำดับเหตุการณ์", desc: "เรียงลำดับเหตุการณ์และเส้นทางเดินเรือ 8 ภารกิจสำคัญจากวรรณคดี ม.1–ม.3", meta: `สำเร็จ: ${progress.timelineCleared.length}/${DATA.TIMELINE_MISSIONS.length} ภารกิจ` },
+      { id: "detective", emoji: "🔎", bg: "bg-d", title: "4. นักสืบวรรณคดี", desc: "ไขคดี 20 เรื่องดังจากเบาะแส 3 ขั้น ยิ่งทายถูกไวโดยไม่ใช้คำใบ้ ยิ่งได้ดาวมาก!", meta: `ไขคดีแล้ว: ${progress.detectiveCleared} คดี` }
     ];
 
     return `
@@ -380,9 +479,7 @@
             <div class="game-emoji ${g.bg}">${g.emoji}</div>
             <h3>${g.title}</h3>
             <p>${g.desc}</p>
-            <div class="game-meta-row">
-              <span>${g.meta}</span>
-            </div>
+            <div class="game-meta-row"><span>${g.meta}</span></div>
             <button type="button" class="cta-btn btn-navy" data-launch-game="${g.id}">เริ่มเล่นเลย ▶</button>
           </article>`
           )
@@ -391,18 +488,14 @@
     `;
   }
 
-  function renderMediaView() {
-    const gFilter = viewState.mediaGrade;
-    const q = viewState.mediaSearch.trim().toLowerCase();
-
-    const coverList = DATA.ALL_POSTERS.filter(
-      (p) => (p.category === "ปกรวม" || p.category === "ปก / สารบัญ") && (gFilter === "all" || p.grade === gFilter || p.grade === "all")
-    );
+  function renderLessonsView() {
+    const gFilter = viewState.lessonsGrade;
+    const q = viewState.lessonsSearch.trim().toLowerCase();
 
     const topics = DATA.TOPICS.filter((t) => {
       if (gFilter !== "all" && t.grade !== gFilter) return false;
       if (q) {
-        const hay = `${t.title} ${t.subtitle} ${t.author} ${t.summary} ${t.verseForm}`.toLowerCase();
+        const hay = `${t.title} ${t.subtitle} ${t.author} ${t.summary} ${t.verseForm} ${t.vocab.map((v) => v.word).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -410,52 +503,29 @@
 
     return `
       <div class="section-heading" style="margin-top:4px;">
-        <h2><span>📚</span> คลังสื่อภาพ &amp; สรุปวรรณคดี ม.1–ม.3 (ครบ 24 แผ่น)</h2>
-        <button type="button" class="cta-btn btn-secondary" id="presentAllBtn">🖥️ โหมดพรีเซนต์ขึ้นจอ (24 ภาพ)</button>
+        <h2><span>📚</span> คลังบทเรียนเจาะลึก วรรณคดีไทย ม.1–ม.3 (19 เรื่อง)</h2>
       </div>
 
       <div class="filter-bar">
         <div class="filter-pills">
           ${[
-            { id: "all", label: "ทั้งหมด (15 เรื่อง)" },
-            { id: "m1", label: "ม.1 (5 เรื่อง)" },
+            { id: "all", label: "ทั้งหมด (19 เรื่อง)" },
+            { id: "m1", label: "ม.1 (8 เรื่อง)" },
             { id: "m2", label: "ม.2 (6 เรื่อง)" },
-            { id: "m3", label: "ม.3 (4 เรื่อง)" }
+            { id: "m3", label: "ม.3 (5 เรื่อง)" }
           ]
-            .map(
-              (f) => `<button type="button" class="filter-pill ${gFilter === f.id ? "active" : ""}" data-media-grade="${f.id}">${f.label}</button>`
-            )
+            .map((f) => `<button type="button" class="filter-pill ${gFilter === f.id ? "active" : ""}" data-lessons-grade="${f.id}">${f.label}</button>`)
             .join("")}
         </div>
         <input
           type="search"
-          id="mediaSearchInput"
+          id="lessonsSearchInput"
           class="search-input"
-          placeholder="ค้นหาชื่อเรื่อง, ผู้แต่ง, คำประพันธ์..."
-          value="${escapeHtml(viewState.mediaSearch)}"
+          placeholder="ค้นหาชื่อเรื่อง, ผู้แต่ง, คำประพันธ์, คำศัพท์..."
+          value="${escapeHtml(viewState.lessonsSearch)}"
         />
       </div>
 
-      ${
-        !q
-          ? `
-        <h3 style="margin:0 0 10px; color:#153c5c;">🖼️ ภาพปกและสารบัญประจำชั้น (${coverList.length} แผ่น)</h3>
-        <div class="cover-strip">
-          ${coverList
-            .map(
-              (p) => `
-            <button type="button" class="mini-poster-card" data-open-poster-src="${escapeHtml(p.src)}">
-              <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" />
-              <span>${escapeHtml(p.title)}</span>
-            </button>`
-            )
-            .join("")}
-        </div>
-      `
-          : ""
-      }
-
-      <h3 style="margin:6px 0 12px; color:#153c5c;">📖 เรื่องสำคัญในบทเรียน (${topics.length} เรื่อง)</h3>
       <section class="topics-grid">
         ${
           topics.length
@@ -463,42 +533,69 @@
                 .map(
                   (t) => `
               <article class="topic-card">
-                <div class="topic-poster-box" data-open-poster-src="${escapeHtml(t.posters[0].src)}">
-                  <img src="${escapeHtml(t.posters[0].src)}" alt="${escapeHtml(t.title)}" />
-                  <span class="topic-grade-tag tag-${escapeHtml(t.grade)}">${gradeLabel(t.grade)}</span>
-                  <span class="topic-poster-count">🖼️ ${t.posters.length} ภาพ</span>
+                <div class="topic-banner banner-${escapeHtml(t.grade)}" data-open-detail="${escapeHtml(t.id)}">
+                  <div class="topic-emblem">${t.icon}</div>
+                  <div class="topic-banner-text">
+                    <span class="topic-banner-badge">วรรณคดี ${gradeLabel(t.grade)}</span>
+                    <h3>${escapeHtml(t.title)}</h3>
+                  </div>
                 </div>
                 <div class="topic-body">
-                  <h3>${t.icon} ${escapeHtml(t.title)}</h3>
-                  <div class="topic-meta"><strong>ผู้แต่ง:</strong> ${escapeHtml(t.author)}</div>
-                  <div class="topic-meta"><strong>คำประพันธ์:</strong> ${escapeHtml(t.verseForm)}</div>
+                  <div class="topic-chips">
+                    <span class="meta-chip">✍️ ${escapeHtml(t.author.split("(")[0].trim())}</span>
+                    <span class="meta-chip">📜 ${escapeHtml(t.verseForm.split("(")[0].trim())}</span>
+                  </div>
                   <p class="topic-summary">${escapeHtml(t.summary)}</p>
+                  <div class="topic-highlight-box">
+                    <strong>⭐ จุดเด่น:</strong> ${escapeHtml(t.examTips[0])}
+                  </div>
                   <div class="topic-actions">
-                    <button type="button" class="cta-btn btn-soft" data-open-poster-src="${escapeHtml(t.posters[0].src)}">🔍 ขยายดูภาพ</button>
-                    <button type="button" class="cta-btn btn-mint" data-open-detail="${escapeHtml(t.id)}">📖 อ่านสรุป</button>
+                    <button type="button" class="cta-btn btn-mint" data-open-detail="${escapeHtml(t.id)}">📖 อ่านเจาะลึก</button>
+                    <button type="button" class="cta-btn btn-soft" data-open-slides="${escapeHtml(t.id)}">🖥️ สอนขึ้นจอ</button>
                     <button type="button" class="cta-btn btn-primary full-span" data-topic-quiz="${escapeHtml(t.id)}">🎯 ติวข้อสอบเรื่องนี้</button>
                   </div>
                 </div>
               </article>`
                 )
                 .join("")
-            : `<div class="box-card" style="grid-column:1/-1; text-align:center;">ไม่พบเรื่องที่ตรงกับคำค้นหา "${escapeHtml(viewState.mediaSearch)}"</div>`
+            : `<div class="box-card" style="grid-column:1/-1; text-align:center;">ไม่พบเรื่องที่ตรงกับคำค้นหา "${escapeHtml(viewState.lessonsSearch)}"</div>`
         }
       </section>
     `;
   }
 
   function renderDetailView() {
-    const topic = DATA.TOPICS.find((t) => t.id === viewState.detailTopicId) || DATA.TOPICS[0];
-    const erawanHtml = topic.erawanStats
+    const idx = DATA.TOPICS.findIndex((t) => t.id === viewState.detailTopicId);
+    const topic = idx >= 0 ? DATA.TOPICS[idx] : DATA.TOPICS[0];
+    const prevTopic = DATA.TOPICS[(idx - 1 + DATA.TOPICS.length) % DATA.TOPICS.length];
+    const nextTopic = DATA.TOPICS[(idx + 1) % DATA.TOPICS.length];
+
+    const routeWidget = topic.routeRegions
+      ? `
+        <div class="route-explorer">
+          <h4 style="margin:0 0 8px; color:#4c1d95;">⛵ สำรวจเส้นทางเดินเรือนิราศภูเขาทอง (4 จังหวัด • 21 จุดสำคัญ)</h4>
+          <div class="filter-pills">
+            ${topic.routeRegions
+              .map(
+                (r, i) => `<button type="button" class="filter-pill ${viewState.routeRegionIdx === i ? "active" : ""}" data-route-region="${i}">${escapeHtml(r.province)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="route-stops-grid">
+            ${topic.routeRegions[viewState.routeRegionIdx].stops.map((st) => `<div class="route-stop-pill">${escapeHtml(st)}</div>`).join("")}
+          </div>
+        </div>`
+      : "";
+
+    const erawanWidget = topic.erawanStats
       ? `
         <div class="erawan-explorer">
           <h4 style="margin:0 0 6px; color:#9d174d;">🐘 สำรวจความมหัศจรรย์ทวีคูณเจ็ดของช้างเอราวัณ (คลิกทีละขั้น)</h4>
           <div class="erawan-steps">
             ${topic.erawanStats
               .map(
-                (st, idx) => `
-              <button type="button" class="erawan-step-btn ${viewState.erawanStep === idx ? "active" : ""}" data-erawan-step="${idx}">
+                (st, i) => `
+              <button type="button" class="erawan-step-btn ${viewState.erawanStep === i ? "active" : ""}" data-erawan-step="${i}">
                 <div style="font-size:1.3rem;">${st.icon}</div>
                 <div style="font-weight:700; font-size:0.84rem;">${escapeHtml(st.step)}</div>
                 <div style="font-size:0.8rem;">${escapeHtml(st.count)}</div>
@@ -515,99 +612,126 @@
 
     return `
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;">
-        <button type="button" class="cta-btn btn-soft" id="backToMediaBtn">← กลับคลังสื่อภาพ</button>
+        <button type="button" class="cta-btn btn-soft" id="backToLessonsBtn">← กลับคลังบทเรียน</button>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="cta-btn btn-primary" data-topic-quiz="${escapeHtml(topic.id)}">🎯 ทำควิซเรื่องนี้</button>
-          <button type="button" class="cta-btn btn-secondary" data-open-poster-src="${escapeHtml(topic.posters[0].src)}">🖥️ เปิดโหมดขยายเต็มจอ</button>
+          <button type="button" class="cta-btn btn-secondary" data-open-slides="${escapeHtml(topic.id)}">🖥️ เปิดสไลด์สอนขึ้นจอ (5 หน้า)</button>
+          <button type="button" class="cta-btn btn-primary" data-topic-quiz="${escapeHtml(topic.id)}">🎯 ติวข้อสอบเรื่องนี้</button>
         </div>
       </div>
 
-      <div class="detail-layout">
-        <div class="detail-poster-stack">
-          ${topic.posters
+      <section class="study-hero banner-${escapeHtml(topic.grade)}">
+        <div class="study-hero-top">
+          <div class="study-emblem">${topic.icon}</div>
+          <div>
+            <span class="topic-banner-badge">วรรณคดี ${gradeLabel(topic.grade)}</span>
+            <h2 style="margin:6px 0 4px; font-size:1.75rem;">${escapeHtml(topic.title)}</h2>
+            <p style="margin:0; opacity:0.95;">${escapeHtml(topic.subtitle)}</p>
+          </div>
+        </div>
+        <div class="study-meta-grid">
+          <div class="study-meta-card"><span>ผู้แต่ง</span><strong>${escapeHtml(topic.author)}</strong></div>
+          <div class="study-meta-card"><span>ยุคสมัย</span><strong>${escapeHtml(topic.era)}</strong></div>
+          <div class="study-meta-card"><span>คำประพันธ์</span><strong>${escapeHtml(topic.verseForm)}</strong></div>
+          <div class="study-meta-card"><span>โครงสร้างฉันทลักษณ์</span><strong>${escapeHtml(topic.verseStructure)}</strong></div>
+        </div>
+      </section>
+
+      <section class="study-section">
+        <h3>📝 1. ความเป็นมาและเรื่องย่อ</h3>
+        <p style="margin:0 0 10px;"><strong>ความเป็นมา:</strong> ${escapeHtml(topic.background)}</p>
+        <p style="margin:0;"><strong>เนื้อเรื่องโดยสรุป:</strong> ${escapeHtml(topic.summary)}</p>
+      </section>
+
+      <section class="study-section">
+        <h3>🧭 2. แผนผังลำดับเหตุการณ์ / องค์ประกอบสำคัญ</h3>
+        <div class="mindmap-timeline">
+          ${topic.storySteps
             .map(
-              (p) => `
-            <div class="detail-poster-card" data-open-poster-src="${escapeHtml(p.src)}">
-              <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.caption)}" />
-              <div class="detail-poster-caption">🔍 ${escapeHtml(p.caption)} (คลิกเพื่อซูม)</div>
+              (s, i) => `
+            <div class="mindmap-node">
+              <span class="mindmap-num">${i + 1}</span>
+              <div>${escapeHtml(s.replace(/^\d+\.\s*/, ""))}</div>
             </div>`
             )
             .join("")}
         </div>
+        ${routeWidget}
+        ${erawanWidget}
+      </section>
 
-        <div class="detail-info-section">
-          <div>
-            <span class="grade-pill tag-${escapeHtml(topic.grade)}" style="display:inline-block; margin-bottom:6px;">วรรณคดี ${gradeLabel(topic.grade)}</span>
-            <h2 style="margin:0 0 4px; color:#153c5c;">${topic.icon} ${escapeHtml(topic.title)}</h2>
-            <p style="margin:0; color:#475569;">${escapeHtml(topic.subtitle)}</p>
-          </div>
-
-          <div class="box-card" style="padding:14px; background:#f8fafc; box-shadow:none;">
-            <div><strong>ผู้แต่ง:</strong> ${escapeHtml(topic.author)}</div>
-            <div><strong>ลักษณะคำประพันธ์:</strong> ${escapeHtml(topic.verseForm)}</div>
-          </div>
-
-          <div class="detail-block">
-            <h4>📝 เรื่องย่อ / สาระสำคัญ</h4>
-            <p style="margin:0;">${escapeHtml(topic.summary)}</p>
-          </div>
-
-          ${erawanHtml}
-
-          <div class="detail-block">
-            <h4>⭐ จุดเน้นออกสอบบ่อย</h4>
-            <ul class="detail-list">
-              ${topic.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
-            </ul>
-          </div>
-
-          <div class="detail-block">
-            <h4>👥 ตัวละคร / บุคคลสำคัญ</h4>
-            <div class="char-grid">
-              ${topic.characters
-                .map(
-                  (c) => `
-                <div class="char-item">
-                  <strong>${escapeHtml(c.name)}</strong>
-                  <span style="font-size:0.88rem; color:#475569;">${escapeHtml(c.role)}</span>
-                </div>`
-                )
-                .join("")}
-            </div>
-          </div>
-
-          <div class="detail-block">
-            <h4>💡 ข้อคิดและคุณค่าที่ได้รับ</h4>
-            <ul class="detail-list">
-              ${topic.morals.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
-            </ul>
-          </div>
-
-          ${
-            topic.vocab && topic.vocab.length
-              ? `
-            <div class="detail-block">
-              <h4>📖 คำศัพท์สำคัญประจำเรื่อง</h4>
-              <div class="char-grid">
-                ${topic.vocab
-                  .map(
-                    (v) => `
-                  <div class="char-item" style="background:#fffbeb; border-color:#fcd34d;">
-                    <strong>${escapeHtml(v.word)}</strong>
-                    <span style="font-size:0.88rem;">${escapeHtml(v.meaning)}</span>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
+      <section class="study-section">
+        <h3>👥 3. ตัวละคร / บุคคลสำคัญ</h3>
+        <div class="char-grid">
+          ${topic.characters
+            .map(
+              (c) => `
+            <div class="char-card">
+              <strong>${escapeHtml(c.name)}</strong>
+              <div class="char-role">${escapeHtml(c.role)}</div>
+              <div style="font-size:0.92rem; color:#334155;">${escapeHtml(c.trait)}</div>
             </div>`
-              : ""
-          }
+            )
+            .join("")}
         </div>
+      </section>
+
+      <section class="study-section">
+        <h3>✨ 4. บทเด่น / ภาษิตสำคัญพร้อมถอดความ</h3>
+        <div class="quotes-stack">
+          ${topic.keyQuotes
+            .map(
+              (q) => `
+            <div class="quote-card">
+              <div class="quote-text">“${escapeHtml(q.quote)}”</div>
+              <div><strong>ความหมาย / การวิเคราะห์:</strong> ${escapeHtml(q.meaning)}</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </section>
+
+      <section class="study-section">
+        <h3>💎 5. ประเมินคุณค่า 4 ด้าน และจุดเน้นออกสอบ</h3>
+        <div class="values-grid" style="margin-bottom:14px;">
+          <div class="val-card val-content"><strong>📘 คุณค่าด้านเนื้อหา</strong>${escapeHtml(topic.values.content)}</div>
+          <div class="val-card val-literary"><strong>🎨 คุณค่าด้านวรรณศิลป์</strong>${escapeHtml(topic.values.literary)}</div>
+          <div class="val-card val-social"><strong>🏛️ คุณค่าด้านสังคมและประวัติศาสตร์</strong>${escapeHtml(topic.values.social)}</div>
+          <div class="val-card val-moral"><strong>🌱 ข้อคิดประยุกต์ใช้</strong>${escapeHtml(topic.values.moral)}</div>
+        </div>
+        <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:16px; padding:14px 16px;">
+          <strong style="color:#78350f;">🎯 สาระสำคัญที่ออกสอบบ่อย:</strong>
+          <ul style="margin:6px 0 0; padding-left:20px;">
+            ${topic.examTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}
+          </ul>
+        </div>
+      </section>
+
+      <section class="study-section">
+        <h3>📖 6. ศัพทานุกรมประจำเรื่อง (กด 🔊 เพื่อฟังเสียงอ่าน)</h3>
+        <div class="vocab-grid">
+          ${topic.vocab
+            .map(
+              (v) => `
+            <div class="vocab-chip-card">
+              <div>
+                <strong style="display:block; font-family:'Mali',sans-serif; color:#78350f;">${escapeHtml(v.word)}</strong>
+                <span style="font-size:0.9rem;">${escapeHtml(v.meaning)}</span>
+              </div>
+              <button type="button" class="vocab-speak-btn" data-speak-text="${escapeHtml(v.word)} หมายถึง ${escapeHtml(v.meaning)}" title="ฟังเสียงอ่าน">🔊</button>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </section>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="cta-btn btn-soft" data-open-detail="${escapeHtml(prevTopic.id)}">◀ เรื่องก่อนหน้า: ${escapeHtml(prevTopic.title)}</button>
+        <button type="button" class="cta-btn btn-navy" data-open-detail="${escapeHtml(nextTopic.id)}">เรื่องถัดไป: ${escapeHtml(nextTopic.title)} ▶</button>
       </div>
     `;
   }
 
-  // ===== Games View & 4 Games =====
+  // ===== Games =====
   function renderGamesView() {
     if (!viewState.activeGame) {
       return `
@@ -628,9 +752,7 @@
                 { id: "m2", label: "เฉพาะ ม.2" },
                 { id: "m3", label: "เฉพาะ ม.3" }
               ]
-                .map(
-                  (g) => `<button type="button" class="filter-pill ${viewState.gameGrade === g.id ? "active" : ""}" data-game-grade="${g.id}">${g.label}</button>`
-                )
+                .map((g) => `<button type="button" class="filter-pill ${viewState.gameGrade === g.id ? "active" : ""}" data-game-grade="${g.id}">${g.label}</button>`)
                 .join("")}
             </div>
           </div>
@@ -647,25 +769,14 @@
     return "";
   }
 
-  // --- Game 1: Quiz ---
   function startQuiz(grade = viewState.gameGrade, topicId = null) {
     let pool = DATA.QUIZ_QUESTIONS.filter((q) => (grade === "all" || q.grade === grade) && (!topicId || q.topicId === topicId));
-    if (pool.length < 4 && topicId) {
+    if (pool.length < 6 && topicId) {
       const extra = DATA.QUIZ_QUESTIONS.filter((q) => q.topicId !== topicId && (grade === "all" || q.grade === grade));
       pool = [...pool, ...shuffle(extra)];
     }
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length));
-    gameState.quiz = {
-      grade,
-      topicId,
-      questions,
-      index: 0,
-      score: 0,
-      combo: 0,
-      maxCombo: 0,
-      selected: null,
-      finished: false
-    };
+    gameState.quiz = { grade, topicId, questions, index: 0, score: 0, combo: 0, maxCombo: 0, selected: null, finished: false };
     viewState.route = "games";
     viewState.activeGame = "quiz";
     syncHeader();
@@ -674,10 +785,7 @@
 
   function renderQuizGame() {
     const st = gameState.quiz;
-    if (!st) {
-      startQuiz(viewState.gameGrade);
-      return "";
-    }
+    if (!st) { startQuiz(viewState.gameGrade); return ""; }
 
     if (st.finished) {
       const total = st.questions.length;
@@ -693,8 +801,7 @@
             <button type="button" class="cta-btn btn-soft" id="backToGamesBtn">← กลับหน้าโซนเกม</button>
             <button type="button" class="cta-btn btn-secondary" data-route-jump="certificate">🏆 ดูเกียรติบัตร</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     const q = st.questions[st.index];
@@ -710,9 +817,7 @@
             <span class="pill-btn stars-pill">คะแนน: ${st.score} ${st.combo >= 2 ? `• 🔥 x${st.combo}` : ""}</span>
           </div>
         </div>
-
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-
         <div class="box-card">
           <span class="grade-pill tag-${escapeHtml(q.grade)}" style="display:inline-block;">${gradeLabel(q.grade)}</span>
           <div class="quiz-question-text">${escapeHtml(q.q)}</div>
@@ -728,33 +833,22 @@
               })
               .join("")}
           </div>
-
           ${
             st.selected !== null
-              ? `
-            <div class="feedback-banner ${st.selected === q.answer ? "ok" : "bad"}">
-              <div style="font-family:'Mali',sans-serif; font-weight:700; margin-bottom:4px;">
-                ${st.selected === q.answer ? "✅ ถูกต้อง เก่งมาก!" : "❌ ยังไม่ถูกต้องนะคะ"}
-              </div>
-              <div>${escapeHtml(q.explain)}</div>
-              <div style="margin-top:12px;">
-                <button type="button" class="cta-btn btn-navy" id="quizNextBtn">
-                  ${st.index + 1 < st.questions.length ? "ข้อถัดไป →" : "ดูผลคะแนน 🏆"}
-                </button>
-              </div>
-            </div>`
+              ? `<div class="feedback-banner ${st.selected === q.answer ? "ok" : "bad"}">
+                  <div style="font-family:'Mali',sans-serif; font-weight:700; margin-bottom:4px;">${st.selected === q.answer ? "✅ ถูกต้อง เก่งมาก!" : "❌ ยังไม่ถูกต้องนะคะ"}</div>
+                  <div>${escapeHtml(q.explain)}</div>
+                  <div style="margin-top:12px;"><button type="button" class="cta-btn btn-navy" id="quizNextBtn">${st.index + 1 < st.questions.length ? "ข้อถัดไป →" : "ดูผลคะแนน 🏆"}</button></div>
+                </div>`
               : ""
           }
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // --- Game 2: Vocab Match & Flashcards ---
   function startVocab(grade = viewState.gameGrade, mode = "match") {
     const pool = DATA.VOCAB_LIST.filter((v) => grade === "all" || v.grade === grade);
     const pairs = shuffle(pool).slice(0, 6);
-    const cards = shuffle(pool);
     gameState.vocab = {
       grade,
       mode,
@@ -767,7 +861,7 @@
       mistakes: 0,
       startTime: Date.now(),
       finished: false,
-      flashCards: cards,
+      flashCards: shuffle(pool),
       flashIndex: 0,
       flipped: false
     };
@@ -779,17 +873,13 @@
 
   function renderVocabGame() {
     const st = gameState.vocab;
-    if (!st) {
-      startVocab(viewState.gameGrade, "match");
-      return "";
-    }
+    if (!st) { startVocab(viewState.gameGrade, "match"); return ""; }
 
     const modeSwitcher = `
       <div class="filter-pills" style="margin-bottom:14px;">
         <button type="button" class="filter-pill ${st.mode === "match" ? "active" : ""}" data-vocab-mode="match">🧩 โหมดจับคู่คำศัพท์</button>
         <button type="button" class="filter-pill ${st.mode === "flash" ? "active" : ""}" data-vocab-mode="flash">🃏 โหมดแฟลชการ์ดฝึกจำ</button>
-      </div>
-    `;
+      </div>`;
 
     if (st.mode === "flash") {
       const card = st.flashCards[st.flashIndex];
@@ -804,38 +894,26 @@
               <span class="pill-btn stars-pill">จำได้แล้ว: ${progress.learnedVocabIds.length}/${DATA.VOCAB_LIST.length}</span>
             </div>
           </div>
-
           ${modeSwitcher}
-
           <div class="box-card" style="text-align:center;">
             <div class="flashcard-stage">
               <div class="flashcard-inner ${st.flipped ? "flipped" : ""}" id="flashcardBox">
                 <span class="grade-pill tag-${escapeHtml(card.grade)}" style="margin-bottom:10px;">${gradeLabel(card.grade)} • ${escapeHtml(card.topic)}</span>
                 ${
                   !st.flipped
-                    ? `
-                  <h2 style="font-size:2rem; margin:6px 0; color:#153c5c;">${escapeHtml(card.word)}</h2>
-                  <p style="color:#475569; margin:0;">👆 คลิกที่การ์ดเพื่อพลิกดูความหมาย</p>
-                `
-                    : `
-                  <h3 style="font-size:1.25rem; margin:6px 0; color:#9d174d;">${escapeHtml(card.word)}</h3>
-                  <p style="font-size:1.15rem; font-weight:600; color:#1e293b; margin:4px 0;">"${escapeHtml(card.meaning)}"</p>
-                `
+                    ? `<h2 style="font-size:2rem; margin:6px 0; color:#153c5c;">${escapeHtml(card.word)}</h2><p style="color:#475569; margin:0;">👆 คลิกที่การ์ดเพื่อพลิกดูความหมาย</p>`
+                    : `<h3 style="font-size:1.25rem; margin:6px 0; color:#9d174d;">${escapeHtml(card.word)}</h3><p style="font-size:1.15rem; font-weight:600; color:#1e293b; margin:4px 0;">"${escapeHtml(card.meaning)}"</p>`
                 }
               </div>
             </div>
-
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
               <button type="button" class="cta-btn btn-soft" id="flashPrevBtn">◀ ก่อนหน้า</button>
               <button type="button" class="cta-btn btn-soft" id="flashSpeakBtn">🔊 ฟังเสียงอ่าน</button>
-              <button type="button" class="cta-btn ${isLearned ? "btn-mint" : "btn-primary"}" id="flashMarkBtn">
-                ${isLearned ? "✓ จำคำนี้ได้แล้ว" : "⭐ ทำเครื่องหมายว่าจำได้"}
-              </button>
+              <button type="button" class="cta-btn ${isLearned ? "btn-mint" : "btn-primary"}" id="flashMarkBtn">${isLearned ? "✓ จำคำนี้ได้แล้ว" : "⭐ ทำเครื่องหมายว่าจำได้"}</button>
               <button type="button" class="cta-btn btn-soft" id="flashNextBtn">ถัดไป ▶</button>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     if (st.finished) {
@@ -850,8 +928,7 @@
             <button type="button" class="cta-btn btn-primary" id="vocabNewRoundBtn">🔄 เล่นชุดคำใหม่</button>
             <button type="button" class="cta-btn btn-soft" id="backToGamesBtn">← กลับหน้าโซนเกม</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     return `
@@ -864,13 +941,9 @@
             <span class="pill-btn">พลาด: ${st.mistakes}</span>
           </div>
         </div>
-
         ${modeSwitcher}
-
         <div class="box-card">
-          <p style="margin:0 0 14px; font-weight:600; color:#153c5c;">
-            📌 แตะเลือก <strong>คำศัพท์ฝั่งซ้าย</strong> แล้วจับคู่กับ <strong>ความหมายฝั่งขวา</strong> ให้ครบ 6 คู่
-          </p>
+          <p style="margin:0 0 14px; font-weight:600; color:#153c5c;">📌 แตะเลือก <strong>คำศัพท์ฝั่งซ้าย</strong> แล้วจับคู่กับ <strong>ความหมายฝั่งขวา</strong> ให้ครบ 6 คู่</p>
           <div class="match-grid">
             <div class="match-col">
               ${st.leftItems
@@ -893,22 +966,14 @@
             </div>
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // --- Game 3: Timeline Sequencing ---
   function startTimeline(missionId = null) {
     const candidates = DATA.TIMELINE_MISSIONS.filter((m) => viewState.gameGrade === "all" || m.grade === viewState.gameGrade);
     const mission = DATA.TIMELINE_MISSIONS.find((m) => m.id === missionId) || candidates[0] || DATA.TIMELINE_MISSIONS[0];
     const items = mission.steps.map((text, idx) => ({ idx, text }));
-    gameState.timeline = {
-      mission,
-      pool: shuffle(items),
-      slots: Array(mission.steps.length).fill(null),
-      checked: false,
-      allCorrect: false
-    };
+    gameState.timeline = { mission, pool: shuffle(items), slots: Array(mission.steps.length).fill(null), checked: false, allCorrect: false };
     viewState.route = "games";
     viewState.activeGame = "timeline";
     syncHeader();
@@ -917,18 +982,10 @@
 
   function renderTimelineGame() {
     const st = gameState.timeline;
-    if (!st) {
-      startTimeline();
-      return "";
-    }
-
+    if (!st) { startTimeline(); return ""; }
     const missionPills = DATA.TIMELINE_MISSIONS.map(
-      (m) => `
-      <button type="button" class="filter-pill ${st.mission.id === m.id ? "active" : ""}" data-tl-mission="${escapeHtml(m.id)}">
-        ${progress.timelineCleared.includes(m.id) ? "✅ " : ""}${escapeHtml(m.title)} (${gradeLabel(m.grade)})
-      </button>`
+      (m) => `<button type="button" class="filter-pill ${st.mission.id === m.id ? "active" : ""}" data-tl-mission="${escapeHtml(m.id)}">${progress.timelineCleared.includes(m.id) ? "✅ " : ""}${escapeHtml(m.title)} (${gradeLabel(m.grade)})</button>`
     ).join("");
-
     const allPlaced = st.slots.every((s) => s !== null);
 
     return `
@@ -937,86 +994,52 @@
           <button type="button" class="cta-btn btn-soft" id="backToGamesBtn">← ออกจากเกม</button>
           <span class="pill-btn stars-pill">ภารกิจสำเร็จ: ${progress.timelineCleared.length}/${DATA.TIMELINE_MISSIONS.length}</span>
         </div>
-
         <div class="filter-pills" style="margin-bottom:14px;">${missionPills}</div>
-
         <div class="box-card">
           <h3 style="margin:0 0 4px; color:#153c5c;">🧭 ${escapeHtml(st.mission.title)}</h3>
           <p style="margin:0 0 14px; color:#475569;">${escapeHtml(st.mission.subtitle)}</p>
-
           <div class="timeline-columns">
             <div>
               <h4 style="margin:0 0 8px; color:#153c5c;">1) เหตุการณ์ที่รอจัดเรียง (คลิกเพื่อใส่ช่อง)</h4>
               ${
                 st.pool.length
-                  ? st.pool
-                      .map(
-                        (item) => `
-                    <button type="button" class="tl-pool-card" data-tl-pick="${item.idx}">
-                      <span>➕</span>
-                      <span>${escapeHtml(item.text)}</span>
-                    </button>`
-                      )
-                      .join("")
+                  ? st.pool.map((item) => `<button type="button" class="tl-pool-card" data-tl-pick="${item.idx}"><span>➕</span><span>${escapeHtml(item.text)}</span></button>`).join("")
                   : `<div style="padding:14px; border-radius:14px; background:#f0fdf4; color:#065f46; font-weight:700;">จัดวางเหตุการณ์ลงช่องครบแล้ว กดปุ่ม "ตรวจคำตอบ" ด้านล่างได้เลย!</div>`
               }
             </div>
-
             <div>
               <h4 style="margin:0 0 8px; color:#153c5c;">2) ลำดับเหตุการณ์ของคุณ (คลิกช่องเพื่อนำออก)</h4>
               ${st.slots
                 .map((slot, pos) => {
                   let cls = "tl-slot";
                   if (slot) cls += " filled";
-                  if (st.checked && slot) {
-                    cls += slot.idx === pos ? " is-right" : " is-wrong";
-                  }
-                  return `
-                    <button type="button" class="${cls}" data-tl-slot="${pos}" ${!slot || st.allCorrect ? "disabled" : ""}>
-                      <span class="tl-num">${pos + 1}</span>
-                      <span>${slot ? escapeHtml(slot.text) : "ว่างอยู่ — คลิกเหตุการณ์ฝั่งซ้ายมาวาง"}</span>
-                    </button>`;
+                  if (st.checked && slot) cls += slot.idx === pos ? " is-right" : " is-wrong";
+                  return `<button type="button" class="${cls}" data-tl-slot="${pos}" ${!slot || st.allCorrect ? "disabled" : ""}><span class="tl-num">${pos + 1}</span><span>${slot ? escapeHtml(slot.text) : "ว่างอยู่ — คลิกเหตุการณ์ฝั่งซ้ายมาวาง"}</span></button>`;
                 })
                 .join("")}
             </div>
           </div>
-
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
             <button type="button" class="cta-btn btn-primary" id="tlCheckBtn" ${!allPlaced || st.allCorrect ? "disabled" : ""}>✅ ตรวจคำตอบ</button>
             <button type="button" class="cta-btn btn-soft" id="tlResetBtn">🔄 สลับใหม่</button>
           </div>
-
           ${
             st.checked
-              ? `
-            <div class="feedback-banner ${st.allCorrect ? "ok" : "bad"}">
-              ${
-                st.allCorrect
-                  ? `<strong>🎉 ยอดเยี่ยมมาก! เรียงลำดับเหตุการณ์ถูกต้องครบทุกขั้น!</strong> (ได้รับ +3 ⭐ ดาวสะสม)`
-                  : `<strong>💡 ยังมีบางตำแหน่งสลับกันอยู่นะคะ</strong> ช่องสีแดงคือตำแหน่งที่ยังไม่ตรง ลองคลิกนำออกแล้วจัดเรียงใหม่ได้เลย`
-              }
-            </div>`
+              ? `<div class="feedback-banner ${st.allCorrect ? "ok" : "bad"}">${
+                  st.allCorrect
+                    ? `<strong>🎉 ยอดเยี่ยมมาก! เรียงลำดับเหตุการณ์ถูกต้องครบทุกขั้น!</strong> (ได้รับ +3 ⭐ ดาวสะสม)`
+                    : `<strong>💡 ยังมีบางตำแหน่งสลับกันอยู่นะคะ</strong> ช่องสีแดงคือตำแหน่งที่ยังไม่ตรง ลองคลิกนำออกแล้วจัดเรียงใหม่ได้เลย`
+                }</div>`
               : ""
           }
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // --- Game 4: Literary Detective ---
   function startDetective(grade = viewState.gameGrade) {
     const pool = DATA.DETECTIVE_CASES.filter((c) => grade === "all" || c.grade === grade);
     const cases = shuffle(pool).slice(0, Math.min(6, pool.length));
-    gameState.detective = {
-      grade,
-      cases,
-      index: 0,
-      clueLevel: 1,
-      selected: null,
-      scoreStars: 0,
-      solvedCount: 0,
-      finished: false
-    };
+    gameState.detective = { grade, cases, index: 0, clueLevel: 1, selected: null, scoreStars: 0, solvedCount: 0, finished: false };
     viewState.route = "games";
     viewState.activeGame = "detective";
     syncHeader();
@@ -1025,10 +1048,7 @@
 
   function renderDetectiveGame() {
     const st = gameState.detective;
-    if (!st) {
-      startDetective(viewState.gameGrade);
-      return "";
-    }
+    if (!st) { startDetective(viewState.gameGrade); return ""; }
 
     if (st.finished) {
       return `
@@ -1041,8 +1061,7 @@
             <button type="button" class="cta-btn btn-primary" id="detRetryBtn">🔄 สืบคดีรอบใหม่</button>
             <button type="button" class="cta-btn btn-soft" id="backToGamesBtn">← กลับหน้าโซนเกม</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     const c = st.cases[st.index];
@@ -1059,23 +1078,13 @@
             <span class="pill-btn stars-pill">รางวัลรอบนี้: ${potentialStars} ⭐</span>
           </div>
         </div>
-
         <div class="box-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <span class="grade-pill tag-${escapeHtml(c.grade)}">${gradeLabel(c.grade)}</span>
-            ${
-              st.clueLevel < 3 && st.selected === null
-                ? `<button type="button" class="pill-btn" id="detMoreClueBtn">💡 ขอคำใบ้เพิ่ม (เปิดเบาะแสที่ ${st.clueLevel + 1})</button>`
-                : ""
-            }
+            ${st.clueLevel < 3 && st.selected === null ? `<button type="button" class="pill-btn" id="detMoreClueBtn">💡 ขอคำใบ้เพิ่ม (เปิดเบาะแสที่ ${st.clueLevel + 1})</button>` : ""}
           </div>
-
           <h3 style="margin:0 0 10px; color:#153c5c;">🔎 เบาะแสประจำคดี:</h3>
-          ${c.clues
-            .slice(0, st.clueLevel)
-            .map((clue, i) => `<div class="clue-card"><strong>เบาะแสที่ ${i + 1}:</strong> ${escapeHtml(clue)}</div>`)
-            .join("")}
-
+          ${c.clues.slice(0, st.clueLevel).map((clue, i) => `<div class="clue-card"><strong>เบาะแสที่ ${i + 1}:</strong> ${escapeHtml(clue)}</div>`).join("")}
           <h4 style="margin:14px 0 10px; color:#153c5c;">คำตอบคือเรื่องหรือตัวละครใด?</h4>
           <div class="choices-grid">
             ${c.options
@@ -1089,41 +1098,26 @@
               })
               .join("")}
           </div>
-
           ${
             st.selected !== null
-              ? `
-            <div class="feedback-banner ${st.selected === c.answerTitle ? "ok" : "bad"}">
-              <div style="font-family:'Mali',sans-serif; font-weight:700; margin-bottom:4px;">
-                ${
-                  st.selected === c.answerTitle
-                    ? `✅ ปิดคดีสำเร็จ! รับ +${potentialStars} ⭐`
-                    : `❌ ยังไม่ตรง — คำตอบคือ "${escapeHtml(c.answerTitle)}"`
-                }
-              </div>
-              <div>${escapeHtml(c.fact)}</div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-                <button type="button" class="cta-btn btn-navy" id="detNextBtn">
-                  ${st.index + 1 < st.cases.length ? "คดีถัดไป →" : "สรุปผลงานนักสืบ 🏆"}
-                </button>
-                ${
-                  topicRef
-                    ? `<button type="button" class="cta-btn btn-soft" data-open-poster-src="${escapeHtml(topicRef.posters[0].src)}">🖼️ ดูสื่อภาพเรื่องนี้</button>`
-                    : ""
-                }
-              </div>
-            </div>`
+              ? `<div class="feedback-banner ${st.selected === c.answerTitle ? "ok" : "bad"}">
+                  <div style="font-family:'Mali',sans-serif; font-weight:700; margin-bottom:4px;">${
+                    st.selected === c.answerTitle ? `✅ ปิดคดีสำเร็จ! รับ +${potentialStars} ⭐` : `❌ ยังไม่ตรง — คำตอบคือ "${escapeHtml(c.answerTitle)}"`
+                  }</div>
+                  <div>${escapeHtml(c.fact)}</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                    <button type="button" class="cta-btn btn-navy" id="detNextBtn">${st.index + 1 < st.cases.length ? "คดีถัดไป →" : "สรุปผลงานนักสืบ 🏆"}</button>
+                    ${topicRef ? `<button type="button" class="cta-btn btn-soft" data-open-detail="${escapeHtml(topicRef.id)}">📖 อ่านสรุปเรื่องนี้</button>` : ""}
+                  </div>
+                </div>`
               : ""
           }
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // ===== Certificate View =====
   function renderCertificateView() {
-    const now = new Date();
-    const thaiDate = now.toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
+    const thaiDate = new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
     const rank = getRankTitle(progress.stars);
 
     return `
@@ -1134,9 +1128,8 @@
             <span class="pill-btn stars-pill">⭐ ดาวสะสมทั้งหมด: ${progress.stars} ดาว</span>
             <span class="pill-btn">🏅 ระดับเกียรติยศ: ${escapeHtml(rank)}</span>
             <span class="pill-btn">⚔️ สถิติควิซสูงสุด: ${progress.quizBest}/10</span>
-            <span class="pill-btn">🧭 ภารกิจเรียงเหตุการณ์: ${progress.timelineCleared.length}/6</span>
+            <span class="pill-btn">🧭 ภารกิจเรียงเหตุการณ์: ${progress.timelineCleared.length}/${DATA.TIMELINE_MISSIONS.length}</span>
           </div>
-
           <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;">
             <div class="form-field" style="margin:0;">
               <label for="certNameInput">ชื่อบนเกียรติบัตร</label>
@@ -1169,19 +1162,15 @@
             <strong>${escapeHtml(rank)}</strong>
           </p>
           <div style="color:#475569; font-size:0.95rem;">ให้ไว้ ณ วันที่ ${escapeHtml(thaiDate)}</div>
-
-          <div class="cert-signatures">
-            <div>
-              <div style="font-family:'Mali',sans-serif; font-weight:700; color:#153c5c; margin-top:16px;">นางสาวเบ็ญจวรรณ สิงห์กุล</div>
-              <div style="font-size:0.86rem; color:#475569;">ครูผู้สอนวิชาภาษาไทย • วิทยฐานะครูชำนาญการ</div>
-            </div>
+          <div style="margin-top:26px;">
+            <div style="font-family:'Mali',sans-serif; font-weight:700; color:#153c5c;">นางสาวเบ็ญจวรรณ สิงห์กุล</div>
+            <div style="font-size:0.86rem; color:#475569;">ครูผู้สอนวิชาภาษาไทย • วิทยฐานะครูชำนาญการ</div>
           </div>
         </section>
-      </div>
-    `;
+      </div>`;
   }
 
-  // ===== Event Delegation =====
+  // ===== Events =====
   document.addEventListener("click", (e) => {
     const t = e.target;
 
@@ -1193,104 +1182,45 @@
       return;
     }
 
-    if (t.closest("#brandHomeBtn")) {
-      navigate("home");
-      return;
-    }
+    if (t.closest("#brandHomeBtn")) { navigate("home"); return; }
+    if (t.closest("#soundBtn")) { progress.soundEnabled = !progress.soundEnabled; saveProgress(); return; }
+    if (t.closest("#starsBtn")) { navigate("certificate"); return; }
+    if (t.closest("#profileBtn")) { openProfileModal(); return; }
+    if (t.closest("#heroLessonsBtn")) { navigate("lessons"); return; }
+    if (t.closest("#heroGamesBtn")) { viewState.activeGame = null; navigate("games"); return; }
 
-    if (t.closest("#soundBtn")) {
-      progress.soundEnabled = !progress.soundEnabled;
-      saveProgress();
-      return;
-    }
+    const goLessons = t.closest("[data-go-lessons]");
+    if (goLessons) { navigate("lessons", { lessonsGrade: goLessons.dataset.goLessons }); return; }
 
-    if (t.closest("#starsBtn")) {
-      navigate("certificate");
-      return;
-    }
+    const gradeFilter = t.closest("[data-lessons-grade]");
+    if (gradeFilter) { sfxClick(); viewState.lessonsGrade = gradeFilter.dataset.lessonsGrade; render(); return; }
 
-    if (t.closest("#profileBtn")) {
-      openProfileModal();
-      return;
-    }
-
-    if (t.closest("#heroMediaBtn")) {
-      navigate("media");
-      return;
-    }
-
-    if (t.closest("#heroGamesBtn")) {
-      viewState.activeGame = null;
-      navigate("games");
-      return;
-    }
-
-    if (t.closest("#heroCoverPoster")) {
-      openLightbox(DATA.ALL_POSTERS, 0);
-      return;
-    }
-
-    const singleBtn = t.closest("[data-open-single]");
-    if (singleBtn) {
-      const src = singleBtn.dataset.openSingle;
-      const idx = DATA.ALL_POSTERS.findIndex((p) => p.src === src);
-      if (idx >= 0) openLightbox(DATA.ALL_POSTERS, idx);
-      else openLightbox([{ src, title: singleBtn.dataset.singleTitle || "สื่อภาพ" }], 0);
-      return;
-    }
-
-    const posterBtn = t.closest("[data-open-poster-src]");
-    if (posterBtn) {
-      const src = posterBtn.dataset.openPosterSrc;
-      const idx = DATA.ALL_POSTERS.findIndex((p) => p.src === src);
-      openLightbox(DATA.ALL_POSTERS, idx >= 0 ? idx : 0);
-      return;
-    }
-
-    if (t.closest("#presentAllBtn")) {
-      openLightbox(DATA.ALL_POSTERS, 0);
-      return;
-    }
-
-    const goMediaBtn = t.closest("[data-go-media]");
-    if (goMediaBtn) {
-      navigate("media", { mediaGrade: goMediaBtn.dataset.goMedia });
-      return;
-    }
-
-    const mediaGradeBtn = t.closest("[data-media-grade]");
-    if (mediaGradeBtn) {
-      sfxClick();
-      viewState.mediaGrade = mediaGradeBtn.dataset.mediaGrade;
-      render();
-      return;
-    }
+    const openSlidesBtn = t.closest("[data-open-slides]");
+    if (openSlidesBtn) { openSlides(openSlidesBtn.dataset.openSlides); return; }
 
     const detailBtn = t.closest("[data-open-detail]");
-    if (detailBtn) {
-      navigate("detail", { detailTopicId: detailBtn.dataset.openDetail });
-      return;
-    }
+    if (detailBtn) { navigate("detail", { detailTopicId: detailBtn.dataset.openDetail }); return; }
 
-    if (t.closest("#backToMediaBtn")) {
-      navigate("media");
-      return;
-    }
+    if (t.closest("#backToLessonsBtn")) { navigate("lessons"); return; }
+
+    const speakBtn = t.closest("[data-speak-text]");
+    if (speakBtn) { speakThai(speakBtn.dataset.speakText); return; }
 
     const erawanBtn = t.closest("[data-erawan-step]");
-    if (erawanBtn) {
+    if (erawanBtn) { sfxClick(); viewState.erawanStep = Number(erawanBtn.dataset.erawanStep); render(); return; }
+
+    const regionBtn = t.closest("[data-route-region]");
+    if (regionBtn) { sfxClick(); viewState.routeRegionIdx = Number(regionBtn.dataset.routeRegion); render(); return; }
+
+    if (t.closest("#smToggleAnsBtn") && viewState.slides.open) {
       sfxClick();
-      viewState.erawanStep = Number(erawanBtn.dataset.erawanStep);
-      render();
+      viewState.slides.showAnswer = !viewState.slides.showAnswer;
+      renderSlideModal();
       return;
     }
 
     const quickQuizBtn = t.closest("[data-quick-quiz]");
-    if (quickQuizBtn) {
-      sfxClick();
-      startQuiz(quickQuizBtn.dataset.quickQuiz);
-      return;
-    }
+    if (quickQuizBtn) { sfxClick(); startQuiz(quickQuizBtn.dataset.quickQuiz); return; }
 
     const topicQuizBtn = t.closest("[data-topic-quiz]");
     if (topicQuizBtn) {
@@ -1301,12 +1231,7 @@
     }
 
     const gameGradeBtn = t.closest("[data-game-grade]");
-    if (gameGradeBtn) {
-      sfxClick();
-      viewState.gameGrade = gameGradeBtn.dataset.gameGrade;
-      render();
-      return;
-    }
+    if (gameGradeBtn) { sfxClick(); viewState.gameGrade = gameGradeBtn.dataset.gameGrade; render(); return; }
 
     const launchBtn = t.closest("[data-launch-game]");
     if (launchBtn) {
@@ -1319,29 +1244,17 @@
       return;
     }
 
-    if (t.closest("#backToGamesBtn")) {
-      sfxClick();
-      viewState.activeGame = null;
-      render();
-      return;
-    }
+    if (t.closest("#backToGamesBtn")) { sfxClick(); viewState.activeGame = null; render(); return; }
 
-    // Quiz choices
+    // Quiz
     const qChoice = t.closest("[data-quiz-choice]");
     if (qChoice && gameState.quiz && gameState.quiz.selected === null) {
       const idx = Number(qChoice.dataset.quizChoice);
       const st = gameState.quiz;
       const q = st.questions[st.index];
       st.selected = idx;
-      if (idx === q.answer) {
-        st.score++;
-        st.combo++;
-        st.maxCombo = Math.max(st.maxCombo, st.combo);
-        sfxGood();
-      } else {
-        st.combo = 0;
-        sfxBad();
-      }
+      if (idx === q.answer) { st.score++; st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo); sfxGood(); }
+      else { st.combo = 0; sfxBad(); }
       render();
       return;
     }
@@ -1349,10 +1262,8 @@
     if (t.closest("#quizNextBtn") && gameState.quiz) {
       const st = gameState.quiz;
       sfxClick();
-      if (st.index + 1 < st.questions.length) {
-        st.index++;
-        st.selected = null;
-      } else {
+      if (st.index + 1 < st.questions.length) { st.index++; st.selected = null; }
+      else {
         st.finished = true;
         st.earnedStars = Math.max(1, Math.round(st.score / 2));
         progress.stars += st.earnedStars;
@@ -1364,28 +1275,14 @@
       return;
     }
 
-    if (t.closest("#quizRetryBtn") && gameState.quiz) {
-      startQuiz(gameState.quiz.grade, gameState.quiz.topicId);
-      return;
-    }
+    if (t.closest("#quizRetryBtn") && gameState.quiz) { startQuiz(gameState.quiz.grade, gameState.quiz.topicId); return; }
 
-    // Vocab game
+    // Vocab
     const vModeBtn = t.closest("[data-vocab-mode]");
-    if (vModeBtn && gameState.vocab) {
-      sfxClick();
-      gameState.vocab.mode = vModeBtn.dataset.vocabMode;
-      render();
-      return;
-    }
+    if (vModeBtn && gameState.vocab) { sfxClick(); gameState.vocab.mode = vModeBtn.dataset.vocabMode; render(); return; }
 
     const leftBtn = t.closest("[data-match-left]");
-    if (leftBtn && gameState.vocab) {
-      sfxClick();
-      gameState.vocab.selectedLeft = leftBtn.dataset.matchLeft;
-      gameState.vocab.wrongPair = null;
-      render();
-      return;
-    }
+    if (leftBtn && gameState.vocab) { sfxClick(); gameState.vocab.selectedLeft = leftBtn.dataset.matchLeft; gameState.vocab.wrongPair = null; render(); return; }
 
     const rightBtn = t.closest("[data-match-right]");
     if (rightBtn && gameState.vocab && gameState.vocab.selectedLeft) {
@@ -1414,18 +1311,8 @@
       return;
     }
 
-    if (t.closest("#vocabNewRoundBtn") && gameState.vocab) {
-      startVocab(gameState.vocab.grade, "match");
-      return;
-    }
-
-    if (t.closest("#flashcardBox") && gameState.vocab) {
-      sfxClick();
-      gameState.vocab.flipped = !gameState.vocab.flipped;
-      render();
-      return;
-    }
-
+    if (t.closest("#vocabNewRoundBtn") && gameState.vocab) { startVocab(gameState.vocab.grade, "match"); return; }
+    if (t.closest("#flashcardBox") && gameState.vocab) { sfxClick(); gameState.vocab.flipped = !gameState.vocab.flipped; render(); return; }
     if (t.closest("#flashPrevBtn") && gameState.vocab) {
       const len = gameState.vocab.flashCards.length;
       gameState.vocab.flashIndex = (gameState.vocab.flashIndex - 1 + len) % len;
@@ -1434,7 +1321,6 @@
       render();
       return;
     }
-
     if (t.closest("#flashNextBtn") && gameState.vocab) {
       const len = gameState.vocab.flashCards.length;
       gameState.vocab.flashIndex = (gameState.vocab.flashIndex + 1) % len;
@@ -1443,13 +1329,11 @@
       render();
       return;
     }
-
     if (t.closest("#flashSpeakBtn") && gameState.vocab) {
       const card = gameState.vocab.flashCards[gameState.vocab.flashIndex];
       speakThai(`${card.word} หมายถึง ${card.meaning}`);
       return;
     }
-
     if (t.closest("#flashMarkBtn") && gameState.vocab) {
       const card = gameState.vocab.flashCards[gameState.vocab.flashIndex];
       if (!progress.learnedVocabIds.includes(card.id)) {
@@ -1462,13 +1346,9 @@
       return;
     }
 
-    // Timeline game
+    // Timeline
     const tlMissionBtn = t.closest("[data-tl-mission]");
-    if (tlMissionBtn) {
-      sfxClick();
-      startTimeline(tlMissionBtn.dataset.tlMission);
-      return;
-    }
+    if (tlMissionBtn) { sfxClick(); startTimeline(tlMissionBtn.dataset.tlMission); return; }
 
     const tlPick = t.closest("[data-tl-pick]");
     if (tlPick && gameState.timeline) {
@@ -1507,26 +1387,18 @@
       st.checked = true;
       st.allCorrect = st.slots.every((s, pos) => s && s.idx === pos);
       if (st.allCorrect) {
-        if (!progress.timelineCleared.includes(st.mission.id)) {
-          progress.timelineCleared.push(st.mission.id);
-        }
+        if (!progress.timelineCleared.includes(st.mission.id)) progress.timelineCleared.push(st.mission.id);
         progress.stars += 3;
         saveProgress();
         sfxCelebrate();
-      } else {
-        sfxBad();
-      }
+      } else sfxBad();
       render();
       return;
     }
 
-    if (t.closest("#tlResetBtn") && gameState.timeline) {
-      sfxClick();
-      startTimeline(gameState.timeline.mission.id);
-      return;
-    }
+    if (t.closest("#tlResetBtn") && gameState.timeline) { sfxClick(); startTimeline(gameState.timeline.mission.id); return; }
 
-    // Detective game
+    // Detective
     if (t.closest("#detMoreClueBtn") && gameState.detective) {
       sfxClick();
       gameState.detective.clueLevel = Math.min(3, gameState.detective.clueLevel + 1);
@@ -1540,13 +1412,10 @@
       const c = st.cases[st.index];
       st.selected = detOpt.dataset.detOpt;
       if (st.selected === c.answerTitle) {
-        const gained = 4 - st.clueLevel;
-        st.scoreStars += gained;
+        st.scoreStars += 4 - st.clueLevel;
         st.solvedCount += 1;
         sfxGood();
-      } else {
-        sfxBad();
-      }
+      } else sfxBad();
       render();
       return;
     }
@@ -1554,11 +1423,8 @@
     if (t.closest("#detNextBtn") && gameState.detective) {
       const st = gameState.detective;
       sfxClick();
-      if (st.index + 1 < st.cases.length) {
-        st.index += 1;
-        st.clueLevel = 1;
-        st.selected = null;
-      } else {
+      if (st.index + 1 < st.cases.length) { st.index += 1; st.clueLevel = 1; st.selected = null; }
+      else {
         st.finished = true;
         progress.stars += st.scoreStars;
         progress.detectiveCleared += st.solvedCount;
@@ -1569,27 +1435,16 @@
       return;
     }
 
-    if (t.closest("#detRetryBtn") && gameState.detective) {
-      startDetective(gameState.detective.grade);
-      return;
-    }
-
-    if (t.closest("#printCertBtn")) {
-      sfxClick();
-      window.print();
-      return;
-    }
+    if (t.closest("#detRetryBtn") && gameState.detective) { startDetective(gameState.detective.grade); return; }
+    if (t.closest("#printCertBtn")) { sfxClick(); window.print(); }
   });
 
   document.addEventListener("input", (e) => {
-    if (e.target.id === "mediaSearchInput") {
-      viewState.mediaSearch = e.target.value;
+    if (e.target.id === "lessonsSearchInput") {
+      viewState.lessonsSearch = e.target.value;
       render();
-      const input = document.getElementById("mediaSearchInput");
-      if (input) {
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-      }
+      const input = document.getElementById("lessonsSearchInput");
+      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     }
     if (e.target.id === "certNameInput") {
       progress.studentName = e.target.value.trim() || "นักเรียนคนเก่ง";
@@ -1607,27 +1462,29 @@
     }
   });
 
-  // Lightbox Controls
-  document.getElementById("pmPrevBtn").addEventListener("click", () => stepLightbox(-1));
-  document.getElementById("pmNextBtn").addEventListener("click", () => stepLightbox(1));
-  document.getElementById("pmZoomInBtn").addEventListener("click", () => zoomLightbox(25));
-  document.getElementById("pmZoomOutBtn").addEventListener("click", () => zoomLightbox(-25));
-  document.getElementById("pmZoomResetBtn").addEventListener("click", () => {
-    viewState.lightbox.zoom = 100;
-    renderLightbox();
+  // Slide Modal Controls
+  document.getElementById("smPrevBtn").addEventListener("click", () => stepSlides(-1));
+  document.getElementById("smNextBtn").addEventListener("click", () => stepSlides(1));
+  document.getElementById("smFontUpBtn").addEventListener("click", () => {
+    viewState.slides.fontScale = Math.min(135, viewState.slides.fontScale + 10);
+    renderSlideModal();
   });
-  document.getElementById("pmFullscreenBtn").addEventListener("click", () => {
-    const modal = document.getElementById("posterModal");
+  document.getElementById("smFontDownBtn").addEventListener("click", () => {
+    viewState.slides.fontScale = Math.max(85, viewState.slides.fontScale - 10);
+    renderSlideModal();
+  });
+  document.getElementById("smFullscreenBtn").addEventListener("click", () => {
+    const modal = document.getElementById("slideModal");
     if (!document.fullscreenElement) modal.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.().catch(() => {});
   });
-  document.getElementById("pmCloseBtn").addEventListener("click", closeLightbox);
+  document.getElementById("smCloseBtn").addEventListener("click", closeSlides);
 
   document.addEventListener("keydown", (e) => {
-    if (!viewState.lightbox.open) return;
-    if (e.key === "Escape") closeLightbox();
-    else if (e.key === "ArrowLeft") stepLightbox(-1);
-    else if (e.key === "ArrowRight") stepLightbox(1);
+    if (!viewState.slides.open) return;
+    if (e.key === "Escape") closeSlides();
+    else if (e.key === "ArrowLeft") stepSlides(-1);
+    else if (e.key === "ArrowRight") stepSlides(1);
   });
 
   // Profile Modal
@@ -1666,7 +1523,6 @@
     render();
   });
 
-  // Initialize
   syncHeader();
   render();
 })();

@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สไลด์ติวแนวข้อสอบ O-NET ภาษาไทย ม.3 ชุดที่ 2 (ครบ 30 ข้อ + เฉลยละเอียด)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kodchasan:wght@400;500;600;700&family=Mali:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --accent: #f59e0b;
+            --success: #059669;
+            --danger: #e11d48;
+            --text-main: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Mali', 'Kodchasan', 'Sarabun', Tahoma, sans-serif;
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 52%, #a7f3d0 78%, #4ade80 100%);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        body::before {
+            content: "☁️   ☁️      ☁️";
+            position: fixed;
+            top: 74px;
+            left: 5%;
+            right: 5%;
+            font-size: 2.6rem;
+            opacity: 0.55;
+            pointer-events: none;
+            letter-spacing: 80px;
+            z-index: 0;
+        }
+        .topbar {
+            background: linear-gradient(90deg, #0f766e 0%, #0284c7 50%, #4f46e5 100%);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 10px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #fde047;
+            height: 64px;
+            flex-shrink: 0;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        .topbar-title {
+            font-family: 'Kodchasan', 'Mali', sans-serif;
+            font-size: 1.06rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge-year {
+            background: #fde047;
+            color: #1e1b4b;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+        .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.45);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-family: 'Kodchasan', 'Mali', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn:hover { background: #ec4899; border-color: #fbcfe8; transform: translateY(-1px); }
+        .btn-primary { background: #0ea5e9; border-color: #bae6fd; }
+        .btn-accent { background: #fde047; color: #1e1b4b; border-color: #f59e0b; }
+        .btn-accent:hover { background: #facc15; color: #000; }
+        .btn-sound { background: #10b981; border-color: #a7f3d0; color: #fff; }
+        .btn-sound.muted { background: #64748b; border-color: #cbd5e1; }
+        .slide-select {
+            background: #1e1b4b;
+            color: #fff;
+            border: 2px solid #7dd3fc;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            max-width: 245px;
+        }
+        .stage {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1120px;
+            height: 100%;
+            background: #fffdf7;
+            background-image:
+                radial-gradient(circle at 95% 8%, rgba(253, 224, 71, 0.22) 0%, transparent 28%),
+                radial-gradient(circle at 6% 92%, rgba(244, 114, 182, 0.16) 0%, transparent 28%),
+                radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            border-radius: 32px;
+            border: 5px solid #f59e0b;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25), inset 0 0 0 4px #fef3c7;
+            padding: 24px 34px;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+        .slide.active { display: flex; animation: popIn 0.22s ease-out; }
+        @keyframes popIn {
+            from { opacity: 0.6; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px dashed #fbbf24;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .slide-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+        .mascot-badge {
+            flex-shrink: 0;
+            width: 76px;
+            height: 76px;
+            background: #ffffff;
+            border: 3.5px solid #f472b6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 5px 0 #db2777;
+            animation: floatMascot 3s ease-in-out infinite;
+        }
+        .mascot-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        .slide-title {
+            font-family: 'Kodchasan', 'Mali', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            line-height: 1.35;
+        }
+        .strand-tag {
+            background: linear-gradient(90deg, #fce7f3, #ede9fe);
+            color: #9d174d;
+            border: 2px solid #f472b6;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .slide-body { flex: 1; font-size: 1.05rem; line-height: 1.65; }
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            margin-top: auto;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .corner-deco { font-size: 1.3rem; user-select: none; }
+        .passage-box {
+            background: #fef9c3;
+            border: 2.5px solid #facc15;
+            border-left: 7px solid #f59e0b;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            font-size: 1.02rem;
+            color: #1e293b;
+            box-shadow: 0 4px 0 #fef08a;
+        }
+        .poem-box {
+            background: #fdf4ff;
+            border: 2.5px solid #e9d5ff;
+            border-left: 7px solid #a855f7;
+            border-radius: 18px;
+            padding: 14px 22px;
+            margin-bottom: 14px;
+            font-size: 1.08rem;
+            color: #1e293b;
+            display: grid;
+            grid-template-columns: max-content max-content;
+            gap: 4px 36px;
+            justify-content: center;
+            box-shadow: 0 4px 0 #f3e8ff;
+        }
+        .choices-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+        .choice-btn {
+            background: #ffffff;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 11px 16px;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1.03rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 0 #e2e8f0;
+            transition: all 0.15s;
+        }
+        .choice-btn:hover { background: #f0f9ff; border-color: #38bdf8; transform: translateX(4px); }
+        .choice-btn.selected-multi { background: #e0f2fe; border-color: #0284c7; font-weight: 700; box-shadow: 0 3px 0 #7dd3fc; }
+        .choice-btn.correct-revealed { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; box-shadow: 0 3px 0 #86efac; }
+        .choice-btn.wrong-selected { background: #ffe4e6; border-color: #e11d48; color: #881337; box-shadow: 0 3px 0 #fda4af; }
+        .choice-status { font-weight: 700; font-size: 0.92rem; margin-left: 10px; flex-shrink: 0; }
+        .answer-panel {
+            display: none;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+            border: 3px solid #10b981;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-top: 10px;
+            color: #064e3b;
+            box-shadow: 0 5px 0 #a7f3d0;
+            animation: popIn 0.2s ease-out;
+        }
+        .answer-panel.visible { display: block; }
+        .cover-slide {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+        }
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .match-col {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px;
+        }
+        .match-col h4 { color: #0369a1; margin-bottom: 10px; font-size: 1.05rem; }
+        .sparkle-burst {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.6rem;
+            z-index: 9999;
+            animation: sparkleFly 0.9s ease-out forwards;
+        }
+        @keyframes sparkleFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(180deg); }
+        }
+        @media (max-width: 720px) {
+            .topbar { height: auto; padding: 10px 14px; }
+            .slide { padding: 18px 16px; }
+            .poem-box { grid-template-columns: 1fr; gap: 2px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-title">
+            <a class="btn" href="index.html">🏠 หน้าหลัก</a>
+            <span>📘 สไลด์ติวแนวข้อสอบ O-NET ภาษาไทย ม.3</span>
+            <span class="badge-year">ชุดที่ 2 • 30 ข้อ</span>
+            <a class="btn" href="10_ชุดข้อสอบนักเรียน_ONET_ภาษาไทย_ม3_ชุดที่2.html" target="_blank">📝 เปิดชุดข้อสอบนักเรียน</a>
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="prevSlide()">◀ ก่อนหน้า</button>
+            <select class="slide-select" id="slideSelector" onchange="goToSlide(this.value)"></select>
+            <span id="slideCounter" style="font-weight:700; min-width:65px; text-align:center;">1 / 32</span>
+            <button class="btn btn-primary" onclick="nextSlide()">ถัดไป ▶</button>
+            <button class="btn btn-accent" id="globalRevealBtn" onclick="toggleCurrentAnswer()" style="display:none;">💡 เปิด/ซ่อนเฉลย</button>
+            <button class="btn btn-sound" id="soundToggleBtn" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+            <button class="btn" onclick="toggleFullScreen()">⛶ เต็มจอ</button>
+        </div>
+    </div>
+
+    <div class="stage" id="slidesContainer"></div>
+
+    <script>
+        const slidesData = [
+            {
+                type: 'cover',
+                menuTitle: '0. หน้าปก : แนวข้อสอบ O-NET ภาษาไทย ม.3 ชุดที่ 2',
+                html: `
+                    <div style="max-width:860px; margin:auto;">
+                        <div style="display:flex; justify-content:center; gap:16px; align-items:center; margin-bottom:14px;">
+                            <div class="mascot-badge" style="width:94px; height:94px; border-color:#f59e0b; box-shadow:0 5px 0 #d97706;"><img src="../assets/chibi-student-girl.jpg" alt="นักเรียนหญิง Chibi" /></div>
+                            <div class="mascot-badge" style="width:94px; height:94px; border-color:#ec4899; box-shadow:0 5px 0 #9d174d; animation-delay:0.4s;"><img src="../assets/chibi-student-boy.jpg" alt="นักเรียนชาย Chibi" /></div>
+                            <div class="mascot-badge" style="width:94px; height:94px; border-color:#0284c7; box-shadow:0 5px 0 #0369a1; animation-delay:0.8s;"><img src="../assets/chibi-teacher.jpg" alt="ครูเบ็ญจวรรณ Chibi" /></div>
+                        </div>
+                        <div style="display:inline-block; background:#fde047; color:#1e1b4b; padding:8px 22px; border-radius:999px; font-weight:800; margin-bottom:16px; border:2px solid #eab308;">
+                            ✨ แนวข้อสอบ O-NET วิชาภาษาไทย ม.3 (ชุดที่ 2 — ครบ 4 รูปแบบตามผัง สทศ.)
+                        </div>
+                        <h1 style="font-size:2.35rem; color:#0c4a6e; margin-bottom:12px; line-height:1.3;">ติวเข้มแนวข้อสอบ O-NET ภาษาไทย ม.3 (ชุดที่ 2)</h1>
+                        <p style="font-size:1.18rem; color:#475569; margin-bottom:22px;">ฝึกทำข้อสอบชุดใหม่ 30 ข้อ (100 คะแนนเต็ม | 90 นาที) พร้อมเสียงประกอบและเฉลยละเอียดทุกข้อ</p>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:12px; margin-bottom:22px;">
+                            <div style="background:#e0f2fe; border:2.5px solid #0284c7; border-radius:18px; padding:12px; box-shadow:0 4px 0 #bae6fd;"><strong>🎯 ปรนัย 4 ตัวเลือก</strong><br>ข้อ 1 – 24 (56.64 คะแนน)</div>
+                            <div style="background:#f3e8ff; border:2.5px solid #7c3aed; border-radius:18px; padding:12px; box-shadow:0 4px 0 #ddd6fe;"><strong>☑️ 5 ตัวเลือก 2 คำตอบ</strong><br>ข้อ 25 – 28 (11.00 คะแนน)</div>
+                            <div style="background:#fce7f3; border:2.5px solid #db2777; border-radius:18px; padding:12px; box-shadow:0 4px 0 #fbcfe8;"><strong>🔗 หมวดสัมพันธ์กัน</strong><br>ข้อ 29 (2.36 คะแนน)</div>
+                            <div style="background:#fef3c7; border:2.5px solid #d97706; border-radius:18px; padding:12px; box-shadow:0 4px 0 #fde68a;"><strong>🔥 ผสมผสาน</strong><br>ข้อ 30 (30.00 คะแนน!)</div>
+                        </div>
+                        <div style="background:#ffffff; border:3px solid #f472b6; border-radius:20px; padding:10px 22px; display:inline-block; color:#be185d; font-weight:700; font-size:0.98rem; box-shadow:0 4px 0 #fbcfe8;">
+                            👩‍🏫 สื่อการสอนห้องเรียนครูเบ็ญจวรรณ สิงห์กุล | โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2
+                        </div>
+                    </div>
+                `
+            },
+            {
+                menuTitle: 'ข้อ 1 : ข้อเท็จจริง vs ข้อคิดเห็น',
+                title: 'ข้อ 1. ข้อความตอนใดเป็น "ข้อเท็จจริง" ทั้งหมด',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q1', quizType: 'single', correctIndex: 1,
+                passage: '๑) ป่าชายเลนเป็นแหล่งอนุบาลสัตว์น้ำวัยอ่อนที่มีความสำคัญอย่างยิ่ง ๒) ประเทศไทยมีพื้นที่ป่าชายเลนกระจายอยู่ตามแนวชายฝั่งทะเลกว่า ๒๐ จังหวัด ๓) หากชุมชนร่วมมือกันปลูกป่าอย่างต่อเนื่อง ระบบนิเวศชายฝั่งน่าจะฟื้นตัวได้เร็วขึ้น ๔) ทุกคนจึงควรตระหนักถึงคุณค่าและช่วยกันอนุรักษ์ป่าชายเลนไว้ให้ลูกหลาน',
+                choices: ['๑. ตอนที่ ๑)', '๒. ตอนที่ ๒)', '๓. ตอนที่ ๓)', '๔. ตอนที่ ๔)'],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — ตอนที่ ๒) มีข้อมูลเชิงประจักษ์ที่ตรวจสอบได้ ("กว่า ๒๐ จังหวัด") ส่วนตอนที่ ๑) มีคำประเมินค่า ("สำคัญอย่างยิ่ง"), ตอนที่ ๓) ใช้คำคาดคะเน ("น่าจะ"), ตอนที่ ๔) เป็นการเสนอแนะ ("ควร")'
+            },
+            {
+                menuTitle: 'ข้อ 2 : ความหมายโดยนัย',
+                title: 'ข้อ 2. คำในข้อใดมีความหมายโดยนัยทุกคำ',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q2', quizType: 'single', correctIndex: 2,
+                choices: [
+                    '๑. เก้าอี้ไม้   ม้านั่ง   ดาวเทียม',
+                    '๒. ปากกา   หน้าต่าง   เสาไฟฟ้า',
+                    '๓. มือขวา   ดาวรุ่ง   แพะรับบาป',
+                    '๔. ไฟฉาย   เตาแก๊ส   หัวใจ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — "มือขวา" (ผู้ช่วยคนสำคัญ), "ดาวรุ่ง" (ผู้มีอนาคตไกล), "แพะรับบาป" (ผู้รับผิดแทนผู้อื่น) ล้วนเป็นความหมายโดยนัยทั้งหมด'
+            },
+            {
+                menuTitle: 'ข้อ 3 : ใจความสำคัญ (AI กับการเรียนรู้)',
+                title: 'ข้อ 3. ข้อใดเป็นใจความสำคัญของข้อความต่อไปนี้',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q3', quizType: 'single', correctIndex: 0,
+                passage: '"เทคโนโลยีปัญญาประดิษฐ์ (AI) เข้ามามีบทบาทในการศึกษายุคใหม่อย่างแพร่หลาย เช่น ช่วยสรุปบทเรียน แปลภาษา และสร้างแบบฝึกหัดเฉพาะบุคคล อย่างไรก็ตาม นักเรียนต้องรู้จักตรวจสอบความถูกต้องของข้อมูลและฝึกคิดวิเคราะห์ด้วยตนเองเสมอ เพราะ AI เป็นเพียงเครื่องมือช่วยเสริมการเรียนรู้ ไม่สามารถทดแทนการใช้สติปัญญาของมนุษย์ได้"',
+                choices: [
+                    '๑. AI เป็นเครื่องมือช่วยการเรียนรู้ แต่ผู้เรียนต้องคิดวิเคราะห์และตรวจสอบข้อมูลด้วยตนเอง',
+                    '๒. AI สามารถแปลภาษาและสร้างแบบฝึกหัดแทนครูผู้สอนได้อย่างสมบูรณ์แบบ',
+                    '๓. นักเรียนยุคใหม่ควรเลิกใช้หนังสือเรียนและหันมาใช้ AI สรุปบทเรียนแทน',
+                    '๔. เทคโนโลยี AI มักให้ข้อมูลที่ผิดพลาดจึงไม่ควรนำมาใช้ในการศึกษา'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑</strong> — สะท้อนทั้งประโยชน์ของ AI และข้อควรปฏิบัติสำคัญคือผู้เรียนต้องคิดวิเคราะห์และตรวจสอบด้วยตนเอง'
+            },
+            {
+                menuTitle: 'ข้อ 4 : วิธีการขยายความ (วัฒนธรรมอาหาร)',
+                title: 'ข้อ 4. ข้อความต่อไปนี้ใช้วิธีการขยายความแบบใดเป็นหลัก',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q4', quizType: 'single', correctIndex: 1,
+                passage: '"อาหารไทยริมทางหรือสตรีทฟู้ด (Street Food) มีเสน่ห์หลากหลาย ทั้งรสชาติที่จัดจ้านและราคาย่อมเยา เช่น ผัดไทยสูตรโบราณที่ผัดเส้นจันท์เหนียวนุ่มกับกุ้งสด ส้มตำปูปลาร้ารสแซ่บ หรือข้าวเหนียวมะม่วงหอมหวานกะทิสด ทำให้นักท่องเที่ยวต่างชาตินิยมมาลิ้มลองไม่ขาดสาย"',
+                choices: [
+                    '๑. การเปรียบเทียบความแตกต่าง',
+                    '๒. การยกตัวอย่างประกอบ',
+                    '๓. การให้คำจำกัดความ',
+                    '๔. การลำดับขั้นตอน'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — ใช้คำว่า "เช่น" แล้วยกตัวอย่างเมนูอาหารริมทาง (ผัดไทย ส้มตำ ข้าวเหนียวมะม่วง) เพื่อขยายความ'
+            },
+            {
+                menuTitle: 'ข้อ 5 : การอนุมานจากบทความ',
+                title: 'ข้อ 5. ข้อใดอนุมานได้สอดคล้องกับข้อความต่อไปนี้มากที่สุด',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q5', quizType: 'single', correctIndex: 3,
+                passage: '"ชุมชนบ้านคลองใสเคยประสบปัญหาขยะพลาสติกล้นคลองมานาน ต่อมาผู้นำชุมชนได้จัดตั้งธนาคารขยะรีไซเคิล รับซื้อขวดพลาสติกและกระดาษจากชาวบ้านเพื่อแลกเป็นเงินออมและของใช้ในครัวเรือน เพียงหกเดือนปริมาณขยะในคลองลดลงอย่างเห็นได้ชัด"',
+                choices: [
+                    '๑. ชาวบ้านคลองใสทุกคนเลิกใช้บรรจุภัณฑ์พลาสติกอย่างถาวร',
+                    '๒. น้ำในคลองใสสะอาดจนสามารถนำมาดื่มได้โดยไม่ต้องกรอง',
+                    '๓. ผู้นำชุมชนใช้งบประมาณจำนวนมหาศาลในการจ้างคนเก็บขยะ',
+                    '๔. การสร้างแรงจูงใจทางเศรษฐกิจช่วยให้ชาวบ้านร่วมมือจัดการขยะได้จริง'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๔</strong> — การนำขยะมาแลกเงินออมและของใช้เป็นแรงจูงใจที่ทำให้ปริมาณขยะในคลองลดลงได้จริง'
+            },
+            {
+                menuTitle: 'ข้อ 6 : น้ำเสียงและเจตนาของผู้เขียน',
+                title: 'ข้อ 6. ผู้เขียนข้อความต่อไปนี้มีจุดมุ่งหมายใด',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q6', quizType: 'single', correctIndex: 2,
+                passage: '"การนอนดึกเพื่อเล่นเกมหรือไถหน้าจอโทรศัพท์มือถือจนเกินเที่ยงคืน อาจทำให้รู้สึกสนุกชั่วคราว แต่ผลที่ตามมาคือสมองอ่อนล้า ขาดสมาธิในห้องเรียน และภูมิคุ้มกันลดลง ลองวางโทรศัพท์ลงก่อนนอนสัก ๓๐ นาที เพื่อมอบของขวัญล้ำค่าให้สุขภาพของตัวคุณเอง"',
+                choices: [
+                    '๑. ตำหนิวัยรุ่นที่ใช้โทรศัพท์มือถือ',
+                    '๒. รายงานสถิติการใช้สื่อออนไลน์',
+                    '๓. เชิญชวนให้ปรับพฤติกรรมการนอนเพื่อสุขภาพที่ดี',
+                    '๔. อธิบายกลไกการทำงานของสมองขณะนอนหลับ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — ชี้ให้เห็นผลเสียของการนอนดึกแล้วเชิญชวนให้ลองวางโทรศัพท์ก่อนนอน ๓๐ นาทีเพื่อสุขภาพ'
+            },
+            {
+                menuTitle: 'ข้อ 7 : ตีความคำประพันธ์',
+                title: 'ข้อ 7. คำประพันธ์ต่อไปนี้มุ่งสอนเรื่องใดเป็นสำคัญ',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q7', quizType: 'single', correctIndex: 0,
+                poem: [
+                    ['ฝูงชนกำเนิดคล้าย', 'คลึงกัน'],
+                    ['ใหญ่ย่อมเพศผิวพรรณ', 'แผกบ้าง'],
+                    ['ความรู้อาจเรียนทัน', 'กันหมด'],
+                    ['เว้นแต่ชั่วดีกระด้าง', 'อ่อนแก้ฤๅไหว']
+                ],
+                choices: [
+                    '๑. ทุกคนสามารถเรียนรู้ให้เท่าเทียมกันได้ ต่างกันที่ความประพฤติดีชั่ว',
+                    '๒. รูปร่างหน้าตาและผิวพรรณเป็นสิ่งที่กำหนดอนาคตของคนเรา',
+                    '๓. คนที่มีฐานะดีเท่านั้นจึงจะมีโอกาสศึกษาหาความรู้ได้',
+                    '๔. ความรู้ทางวิชาการสำคัญกว่าคุณธรรมจริยธรรมเสมอ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑</strong> — จากโคลงโลกนิติ หมายถึง มนุษย์เกิดมาคล้ายคลึงกัน ความรู้เรียนทันกันได้ แต่ความชั่วความดีเป็นสิ่งที่ขัดเกลาได้ยากต่างกัน'
+            },
+            {
+                menuTitle: 'ข้อ 8 : ประเมินความน่าเชื่อถือของข้อมูล',
+                title: 'ข้อ 8. ข้อความโฆษณาใดขาดความน่าเชื่อถือมากที่สุด',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q8', quizType: 'single', correctIndex: 2,
+                choices: [
+                    '๑. น้ำผลไม้คั้นสดแท้ ๑๐๐% ไม่เติมน้ำตาล ผ่านการรับรองมาตรฐาน อย.',
+                    '๒. ครีมกันแดดสูตรอ่อนโยน ปกป้องผิวจากรังสียูวีเอและยูวีบี ควรทาก่อนออกแดด ๑๕ นาที',
+                    '๓. สมุนไพรสกัดสูตรลับ ดื่มเพียง ๓ วันหายขาดจากโรคเบาหวานและโรคหัวใจทันที',
+                    '๔. นมโคพาสเจอร์ไรส์ อุดมด้วยแคลเซียมและโปรตีน ควรเก็บรักษาในอุณหภูมิต่ำกว่า ๘ องศาเซลเซียส'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — โฆษณาโอ้อวดสรรพคุณเกินจริง ("ดื่มเพียง ๓ วันหายขาดจากโรคเบาหวานและโรคหัวใจทันที") ซึ่งผิดหลักความเป็นจริงทางการแพทย์'
+            },
+            {
+                menuTitle: 'ข้อ 9 : สรุปความจากแผนภูมิ/ข้อมูล',
+                title: 'ข้อ 9. จากข้อมูลสถิติการอ่านหนังสือ ข้อใดสรุปถูกต้อง',
+                strand: 'สาระที่ 1 การอ่าน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q9', quizType: 'single', correctIndex: 1,
+                passage: '<strong>สถิติการยืมหนังสือห้องสมุดโรงเรียน (เดือนพฤศจิกายน)</strong><br>• นวนิยายและเรื่องสั้น : ม.1 (85 เล่ม) | ม.2 (110 เล่ม) | ม.3 (95 เล่ม)<br>• วิทยาศาสตร์และเทคโนโลยี : ม.1 (60 เล่ม) | ม.2 (75 เล่ม) | ม.3 (120 เล่ม)<br>• หนังสือเตรียมสอบ O-NET : ม.1 (15 เล่ม) | ม.2 (25 เล่ม) | ม.3 (160 เล่ม)',
+                choices: [
+                    '๑. นักเรียนชั้น ม.2 ยืมหนังสือเตรียมสอบ O-NET มากกว่าชั้น ม.3',
+                    '๒. นักเรียนชั้น ม.3 ยืมหนังสือเตรียมสอบ O-NET มากที่สุดในบรรดา 3 หมวด',
+                    '๓. นักเรียนชั้น ม.1 ยืมหนังสือวิทยาศาสตร์มากกว่านวนิยายและเรื่องสั้น',
+                    '๔. ยอดยืมหมวดนวนิยายและเรื่องสั้นของชั้น ม.3 สูงกว่าชั้น ม.2'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — ชั้น ม.3 ยืมหนังสือเตรียมสอบ O-NET ถึง 160 เล่ม ซึ่งมากกว่าหมวดวิทยาศาสตร์ (120) และนวนิยาย (95)'
+            },
+            {
+                menuTitle: 'ข้อ 10 : ระดับภาษาในรายงานวิชาการ',
+                title: 'ข้อ 10. ข้อใดใช้ภาษาเหมาะสมกับรายงานวิชาการมากที่สุด',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q10', quizType: 'single', correctIndex: 3,
+                choices: [
+                    '๑. จากการสำรวจพบว่าเด็กๆ ชอบกินขนมกรุบกรอบกันเยอะมาก',
+                    '๒. ขยะพลาสติกเป็นตัวการร้ายที่ทำลายสิ่งแวดล้อมแบบสุดๆ ไปเลย',
+                    '๓. คณะผู้จัดทำหวังว่าโครงงานนี้จะปังและมีประโยชน์ต่อเพื่อนๆ ทุกคน',
+                    '๔. ผลการทดลองชี้ให้เห็นว่าสารสกัดจากใบฝรั่งช่วยยับยั้งการเจริญของแบคทีเรียได้'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๔</strong> — ใช้ภาษาระดับทางการ ถูกต้องตามหลักวิชาการ ไม่มีคำสแลงหรือภาษาพูด ("เยอะมาก", "สุดๆ", "ปัง")'
+            },
+            {
+                menuTitle: 'ข้อ 11 : โวหารภาพพจน์',
+                title: 'ข้อ 11. ข้อใดใช้ภาพพจน์ "บุคลาธิษฐาน" (ทำให้สิ่งไม่มีชีวิตมีกิริยาเหมือนคน)',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q11', quizType: 'single', correctIndex: 2,
+                choices: [
+                    '๑. น้ำค้างบนยอดหญ้าเปล่งประกายราวกับเพชรเม็ดงาม',
+                    '๒. เสียงฟ้าร้องคำรามกึกก้องสะเทือนเลื่อนลั่นไปทั่วทั้งแผ่นดิน',
+                    '๓. สายลมพัดโชยมากระซิบข้างหูปลอบโยนให้คลายความเหงา',
+                    '๔. ปัญญาคือแสงสว่างนำทางชีวิตให้พ้นจากความมืดมิด'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — "สายลม... กระซิบข้างหูปลอบโยน" เป็นการให้สิ่งไม่มีชีวิตแสดงกิริยาอาการเหมือนมนุษย์ (บุคลาธิษฐาน)'
+            },
+            {
+                menuTitle: 'ข้อ 12 : การเรียงลำดับข้อความ',
+                title: 'ข้อ 12. จงเรียงลำดับข้อความต่อไปนี้ให้ได้ใจความต่อเนื่องสมบูรณ์',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q12', quizType: 'single', correctIndex: 0,
+                passage: 'ก) จึงควรดื่มน้ำสะอาดวันละ ๖–๘ แก้วอย่างสม่ำเสมอ<br>ข) น้ำเป็นส่วนประกอบสำคัญมากกว่าร้อยละ ๖๐ ของร่างกายมนุษย์<br>ค) หากขาดน้ำจะทำให้ร่างกายอ่อนเพลียและระบบขับถ่ายทำงานผิดปกติ<br>ง) ช่วยลำเลียงสารอาหารและควบคุมอุณหภูมิของร่างกายให้สมดุล',
+                choices: [
+                    '๑. ข - ง - ค - ก',
+                    '๒. ก - ข - ค - ง',
+                    '๓. ข - ค - ก - ง',
+                    '๔. ง - ข - ก - ค'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑</strong> — เริ่มจากนิยามความสำคัญ (ข) ➔ หน้าที่ของน้ำ (ง) ➔ ผลเสียเมื่อขาดน้ำ (ค) ➔ สรุปคำแนะนำ (ก)'
+            },
+            {
+                menuTitle: 'ข้อ 13 : จดหมายเชิญวิทยากร',
+                title: 'ข้อ 13. ในจดหมายเชิญวิทยากรของโรงเรียน ข้อใดใช้คำขึ้นต้นและคำลงท้ายถูกต้อง',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q13', quizType: 'single', correctIndex: 1,
+                choices: [
+                    '๑. กราบเรียน... / ด้วยความเคารพอย่างสูง',
+                    '๒. เรียน... / ขอแสดงความนับถือ',
+                    '๓. เรียน... / ขอแสดงความนับถืออย่างยิ่ง',
+                    '๔. สวัสดี... / ด้วยรักและเคารพ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — จดหมายกิจธุระจากหน่วยงาน/โรงเรียนถึงบุคคลทั่วไปหรือวิทยากร ใช้คำขึ้นต้น "เรียน..." และคำลงท้าย "ขอแสดงความนับถือ"'
+            },
+            {
+                menuTitle: 'ข้อ 14 : การใช้คำเชื่อมให้สละสลวย',
+                title: 'ข้อ 14. ข้อใดใช้คำเชื่อมไม่ถูกต้องตามความหมาย',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q14', quizType: 'single', correctIndex: 3,
+                choices: [
+                    '๑. แม้ฝนจะตกหนัก แต่เขาก็ยังเดินทางมาโรงเรียนตรงเวลา',
+                    '๒. เพราะเธอหมั่นฝึกซ้อมทุกวัน จึงได้รับรางวัลชนะเลิศ',
+                    '๓. นอกจากจะเรียนเก่งแล้ว เขายังมีน้ำใจช่วยเหลือเพื่อนเสมอ',
+                    '๔. เนื่องจากรถติดมาก ดังนั้นเขาจึงมาถึงโรงเรียนก่อนเวลา'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๔</strong> — เหตุ ("รถติดมาก") กับผล ("มาถึงก่อนเวลา") ขัดแย้งกัน ไม่ควรใช้คำเชื่อมบอกเหตุผล "เนื่องจาก... ดังนั้น"'
+            },
+            {
+                menuTitle: 'ข้อ 15 : ส่วนขยายความหมาย',
+                title: 'ข้อ 15. ประโยค "เนื่องจากมีสารต้านอนุมูลอิสระสูงและช่วยเสริมภูมิคุ้มกัน" ควรนำไปต่อท้ายข้อความตอนใด',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q15', quizType: 'single', correctIndex: 1,
+                passage: '๑) ผักพื้นบ้านไทยมีหลากหลายชนิดที่หาได้ง่ายในท้องถิ่น ๒) มะขามป้อมเป็นผลไม้สมุนไพรที่ได้รับความนิยมในการดูแลสุขภาพ ๓) ชาวบ้านนิยมนำมาดองหรือรับประทานสดกับพริกเกลือ ๔) ปัจจุบันมีการแปรรูปเป็นเครื่องดื่มบรรจุขวดจำหน่ายอย่างแพร่หลาย',
+                choices: ['๑. ตอนที่ ๑)', '๒. ตอนที่ ๒)', '๓. ตอนที่ ๓)', '๔. ตอนที่ ๔)'],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — อธิบายเหตุผลว่าทำไมมะขามป้อมจึงได้รับความนิยมในการดูแลสุขภาพ (ต่อเนื่องกับตอนที่ ๒)'
+            },
+            {
+                menuTitle: 'ข้อ 16 : การเขียนย่อความ',
+                title: 'ข้อ 16. ข้อใดเป็นหลักสำคัญของการเขียนย่อความที่ถูกต้อง',
+                strand: 'สาระที่ 2 การเขียน • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q16', quizType: 'single', correctIndex: 2,
+                choices: [
+                    '๑. คัดลอกประโยคในบทความเดิมมาเรียงต่อกันโดยใช้สรรพนามบุรุษที่ ๑',
+                    '๒. เพิ่มความคิดเห็นส่วนตัวของผู้ย่อแทรกลงไปในเนื้อเรื่องให้มากที่สุด',
+                    '๓. เก็บใจความสำคัญให้ครบถ้วน เรียบเรียงด้วยสำนวนตนเอง และใช้สรรพนามบุรุษที่ ๓',
+                    '๔. ตัดทอนรายละเอียดออกจนเหลือเพียงชื่อเรื่องและผู้แต่งเท่านั้น'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — การย่อความต้องเก็บใจความสำคัญครบถ้วน ใช้ภาษาเรียบเรียงใหม่ และเปลี่ยนสรรพนามบุรุษที่ ๑, ๒ เป็นบุรุษที่ ๓'
+            },
+            {
+                menuTitle: 'ข้อ 17 : การตั้งคำถามเชิงวิเคราะห์',
+                title: 'ข้อ 17. หลังชมสารคดีเรื่อง "วิกฤตฝุ่น PM 2.5" คำถามข้อใดแสดงถึงการคิดวิเคราะห์เพื่อหาทางแก้ไข',
+                strand: 'สาระที่ 3 ฟัง-ดู-พูด • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q17', quizType: 'single', correctIndex: 3,
+                choices: [
+                    '๑. สารคดีเรื่องนี้มีความยาวกี่นาที',
+                    '๒. ฝุ่น PM 2.5 มีขนาดเส้นผ่านศูนย์กลางกี่ไมครอน',
+                    '๓. จังหวัดใดมีค่าฝุ่นสูงที่สุดในเดือนมกราคม',
+                    '๔. ชุมชนและภาครัฐควรร่วมมือกันลดการเผาในที่โล่งอย่างยั่งยืนได้อย่างไร'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๔</strong> — เป็นคำถามปลายเปิดที่มุ่งวิเคราะห์สาเหตุและหาแนวทางแก้ปัญหาอย่างยั่งยืน'
+            },
+            {
+                menuTitle: 'ข้อ 18 : การพูดโน้มน้าวใจ',
+                title: 'ข้อ 18. ข้อความใดเป็นการพูดโน้มน้าวใจ',
+                strand: 'สาระที่ 3 ฟัง-ดู-พูด • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q18', quizType: 'single', correctIndex: 0,
+                choices: [
+                    '๑. เพียงพกถุงผ้าวันละใบ คุณก็ช่วยลดขยะพลาสติกและรักษ์โลกได้แล้ว มาร่วมเริ่มต้นวันนี้กันเถอะ',
+                    '๒. ห้องสมุดโรงเรียนเปิดให้บริการวันจันทร์ถึงวันศุกร์ เวลา ๐๘.๐๐ – ๑๖.๓๐ น.',
+                    '๓. ถุงพลาสติกแบบบางใช้เวลาย่อยสลายตามธรรมชาติประมาณ ๔๕๐ ปี',
+                    '๔. นักเรียนทุกคนต้องสวมชุดพละในวันพุธตามระเบียบของโรงเรียน'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑</strong> — มีการชักชวนให้เห็นคุณค่าและเชิญชวนให้ลงมือปฏิบัติ ("มาร่วมเริ่มต้นวันนี้กันเถอะ")'
+            },
+            {
+                menuTitle: 'ข้อ 19 : มารยาทในการอภิปรายกลุ่ม',
+                title: 'ข้อ 19. ข้อใดปฏิบัติตนได้เหมาะสมที่สุดในการร่วมอภิปรายกลุ่ม',
+                strand: 'สาระที่ 3 ฟัง-ดู-พูด • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q19', quizType: 'single', correctIndex: 1,
+                choices: [
+                    '๑. พูดแทรกทันทีเมื่อไม่เห็นด้วยกับความคิดของเพื่อน',
+                    '๒. ตั้งใจฟังความเห็นต่าง และแสดงเหตุผลประกอบอย่างสุภาพเมื่อถึงคิวพูด',
+                    '๓. นิ่งเงียบไม่แสดงความคิดเห็นใดๆ เพื่อให้การประชุมจบเร็วขึ้น',
+                    '๔. ยืนกรานให้ทุกคนทำตามความคิดของตนเองเพียงคนเดียว'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — มารยาทการอภิปรายที่ดีคือรับฟังผู้อื่นอย่างตั้งใจและโต้แย้งด้วยเหตุผลอย่างสุภาพ'
+            },
+            {
+                menuTitle: 'ข้อ 20 : การพูดในโอกาสพิเศษ',
+                title: 'ข้อ 20. ข้อความใดเหมาะสำหรับกล่าวอวยพรในโอกาส "วันขึ้นปีใหม่" มากที่สุด',
+                strand: 'สาระที่ 3 ฟัง-ดู-พูด • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q20', quizType: 'single', correctIndex: 2,
+                choices: [
+                    '๑. ขอให้ทุกท่านประสบความสำเร็จในการเรียนและสอบผ่านทุกคนในวันนี้',
+                    '๒. ขอแสดงความเสียใจต่อการจากไปของบุคคลอันเป็นที่รักของครอบครัว',
+                    '๓. ในวาระดิถีขึ้นปีใหม่ ขออาราธนาคุณพระศรีรัตนตรัยคุ้มครองให้ทุกท่านมีสุขภาพแข็งแรงและมีความสุขตลอดปี',
+                    '๔. ขอขอบคุณท่านวิทยากรที่สละเวลามาให้ความรู้แก่นักเรียนในวันนี้'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — ใช้ถ้อยคำมงคลเหมาะสมกับวาระดิถีขึ้นปีใหม่'
+            },
+            {
+                menuTitle: 'ข้อ 21 : หน้าที่ของคำในประโยค',
+                title: 'ข้อ 21. คำว่า "นวัตกรรม" ในข้อใดทำหน้าที่เป็น "บทประธาน" ของประโยค',
+                strand: 'สาระที่ 4 หลักภาษา • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q21', quizType: 'single', correctIndex: 0,
+                choices: [
+                    '๑. นวัตกรรมด้านพลังงานสะอาดช่วยลดภาวะโลกร้อนได้อย่างมีประสิทธิภาพ',
+                    '๒. นักวิจัยไทยกำลังพัฒนานวัตกรรมทางการแพทย์เพื่อช่วยเหลือผู้ป่วย',
+                    '๓. โรงเรียนมอบรางวัลแก่ผู้คิดค้นนวัตกรรมดีเด่นประจำปีนี้',
+                    '๔. เยาวชนรุ่นใหม่ให้ความสนใจกับนวัตกรรมหุ่นยนต์มากยิ่งขึ้น'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑</strong> — "นวัตกรรมด้านพลังงานสะอาด" เป็นผู้กระทำกริยา "ช่วยลด" จึงเป็นบทประธาน (ข้อ ๒, ๓, ๔ เป็นกรรมหรือส่วนขยายบุพบท)'
+            },
+            {
+                menuTitle: 'ข้อ 22 : ชนิดของประโยค (สามัญ/รวม/ซ้อน)',
+                title: 'ข้อ 22. ประโยคในข้อใดเป็น "ประโยคซ้อน"',
+                strand: 'สาระที่ 4 หลักภาษา • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q22', quizType: 'single', correctIndex: 3,
+                choices: [
+                    '๑. พี่อ่านหนังสือการ์ตูน แต่น้องกำลังทำการบ้าน',
+                    '๒. คุณแม่ไปตลาดเพื่อซื้อผักและผลไม้สด',
+                    '๓. นักเรียนชั้น ม.3 ตั้งใจติวข้อสอบ O-NET อย่างขยันขันแข็ง',
+                    '๔. หนังสือเล่มที่วางอยู่บนโต๊ะเป็นคู่มือเตรียมสอบภาษาไทย'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๔</strong> — มีประพันธสรรพนาม "ที่" เชื่อมประโยคย่อย ("วางอยู่บนโต๊ะ") ขยายคำนาม "หนังสือเล่ม" (ข้อ ๑ เป็นประโยครวม, ข้อ ๒–๓ เป็นประโยคสามัญ)'
+            },
+            {
+                menuTitle: 'ข้อ 23 : คุณค่าด้านวรรณศิลป์',
+                title: 'ข้อ 23. คำประพันธ์ต่อไปนี้เด่นด้านการใช้โวหารหรือกลวิธีทางวรรณศิลป์ใด',
+                strand: 'สาระที่ 5 วรรณคดี • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q23', quizType: 'single', correctIndex: 1,
+                poem: [
+                    ['เสียงลือเสียงเล่าอ้าง', 'อันใด พี่เอย'],
+                    ['เสียงย่อมยอยศใคร', 'ทั่วหล้า'],
+                    ['สองเขือพี่หลับใหล', 'ลืมตื่น ฤๅพี่'],
+                    ['สองพี่คิดเองอ้า', 'อย่าได้ถามเผือ']
+                ],
+                choices: [
+                    '๑. การเล่นคำพ้องเสียง',
+                    '๒. การซ้ำคำเพื่อเน้นความหมาย ("เสียง", "สอง")',
+                    '๓. การใช้อุปมาเปรียบเทียบ',
+                    '๔. การใช้สัทพจน์เลียนเสียงธรรมชาติ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒</strong> — โคลงจากลิลิตพระลอ ใช้กลวิธีซ้ำคำ ("เสียง", "สอง") เพื่อย้ำความโด่งดังและปลุกเร้าอารมณ์'
+            },
+            {
+                menuTitle: 'ข้อ 24 : ข้อคิดจากวรรณคดี',
+                title: 'ข้อ 24. คำประพันธ์ต่อไปนี้สะท้อนค่านิยมหรือข้อคิดเรื่องใด',
+                strand: 'สาระที่ 5 วรรณคดี • ปรนัย 4 ตัวเลือก',
+                isQuiz: true, quizId: 'q24', quizType: 'single', correctIndex: 2,
+                poem: [
+                    ['ก้านบัวบอกลึกตื้น', 'ชลธาร'],
+                    ['มารยาทส่อสันดาน', 'ชาติเชื้อ'],
+                    ['โฉดฉลาดเพราะคำขาน', 'ควรทราบ'],
+                    ['หย่อมหญ้าเหี่ยวแห้งเรื้อ', 'บอกร้ายแสลงดิน']
+                ],
+                choices: [
+                    '๑. การเลือกคบเพื่อนที่มีฐานะร่ำรวย',
+                    '๒. การดูแลรักษาทรัพยากรน้ำและพื้นดิน',
+                    '๓. กิริยามารยาทและคำพูดเป็นเครื่องสะท้อนอุปนิสัยและสติปัญญา',
+                    '๔. ความขยันหมั่นเพียรในการประกอบอาชีพเกษตรกรรม'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๓</strong> — โคลงโลกนิติเปรียบเทียบว่ามารยาทบอกนิสัยใจคอ และคำพูดบอกความฉลาดหรือเขลาของบุคคล'
+            },
+            {
+                menuTitle: 'ข้อ 25 : คำสมาส (เลือก 2 คำตอบ)',
+                title: 'ข้อ 25. ข้อความ ๒ ข้อใดมี "คำสมาส" ปรากฏอยู่',
+                strand: 'ตอนที่ 2 • 5 ตัวเลือก (เลือก 2 คำตอบ)',
+                isQuiz: true, quizId: 'q25', quizType: 'multi', corrects: [0, 3],
+                choices: [
+                    '๑. วิทยาลัยแห่งนี้เปิดสอนหลักสูตรวิชาชีพอย่างหลากหลาย',
+                    '๒. แม่ค้าขายข้าวเหนียวหมูปิ้งอยู่หน้าโรงเรียนตั้งแต่เช้า',
+                    '๓. พ่อซ่อมเครื่องซักผ้าที่เสียให้กลับมาใช้งานได้ตามปกติ',
+                    '๔. ประชาชนร่วมกิจกรรมอนุรักษ์สิ่งแวดล้อมในวันคุ้มครองโลก',
+                    '๕. น้องชอบรับประทานผลไม้รสเปรี้ยวหวานสดชื่น'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑ และ ๔</strong> — ข้อ ๑ "วิทยาลัย" (วิทยา + อาลัย) และ "หลักสูตร" / ข้อ ๔ "กิจกรรม" (กิจ + กรรม) เป็นคำสมาสจากภาษาบาลี-สันสกฤต'
+            },
+            {
+                menuTitle: 'ข้อ 26 : ประโยคซ้อน (เลือก 2 คำตอบ)',
+                title: 'ข้อ 26. ข้อความ ๒ ข้อใดเป็น "ประโยคซ้อน"',
+                strand: 'ตอนที่ 2 • 5 ตัวเลือก (เลือก 2 คำตอบ)',
+                isQuiz: true, quizId: 'q26', quizType: 'multi', corrects: [1, 4],
+                choices: [
+                    '๑. นักเรียนทำความสะอาดห้องเรียนและจัดโต๊ะเก้าอี้ให้เป็นระเบียบ',
+                    '๒. คุณครูชมเชยนักเรียนที่ส่งงานตรงเวลาสม่ำเสมอ',
+                    '๓. การออกกำลังกายเป็นประจำช่วยเสริมสร้างสุขภาพให้แข็งแรง',
+                    '๔. ถึงแม้ว่าอากาศจะร้อนอบอ้าว แต่พวกเราก็ยังเดินสำรวจเส้นทางธรรมชาติ',
+                    '๕. ข่าวที่เผยแพร่ในสื่อสังคมออนไลน์ควรได้รับการตรวจสอบก่อนแชร์'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒ และ ๕</strong> — ข้อ ๒ มีคำว่า "ที่" เชื่อมประโยคย่อยขยาย "นักเรียน" และ ข้อ ๕ มีคำว่า "ที่" เชื่อมประโยคย่อยขยาย "ข่าว" (ข้อ ๑, ๔ เป็นประโยครวม, ข้อ ๓ เป็นประโยคสามัญ)'
+            },
+            {
+                menuTitle: 'ข้อ 27 : ศัพท์บัญญัติ (เลือก 2 คำตอบ)',
+                title: 'ข้อ 27. ข้อความ ๒ ข้อใดปรากฏ "ศัพท์บัญญัติ"',
+                strand: 'ตอนที่ 2 • 5 ตัวเลือก (เลือก 2 คำตอบ)',
+                isQuiz: true, quizId: 'q27', quizType: 'multi', corrects: [1, 3],
+                choices: [
+                    '๑. น้องสั่งพิซซ่าและสปาเกตตีมากินกับเพื่อนที่บ้าน',
+                    '๒. โรงเรียนส่งเสริมให้นักเรียนใช้สื่ออิเล็กทรอนิกส์อย่างสร้างสรรค์ในยุคโลกาภิวัตน์',
+                    '๓. คุณพ่อขับรถไปเติมน้ำมันที่ปั๊มใกล้สี่แยกไฟแดง',
+                    '๔. นักวิทยาศาสตร์ไทยคิดค้นวัคซีนและพัฒนาเทคโนโลยีชีวภาพได้สำเร็จ',
+                    '๕. พี่ชายชอบเล่นกีตาร์และฟังเพลงแจ๊สในวันหยุด'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๒ และ ๔</strong> — ข้อ ๒ มีคำว่า "โลกาภิวัตน์" (Globalization) และ ข้อ ๔ มีคำว่า "เทคโนโลยีชีวภาพ" (Biotechnology) ซึ่งเป็นศัพท์บัญญัติของราชบัณฑิตยสภา'
+            },
+            {
+                menuTitle: 'ข้อ 28 : สำนวนตรงกับสถานการณ์ (เลือก 2 คำตอบ)',
+                title: 'ข้อ 28. สำนวน ๒ ข้อใดตรงกับพฤติกรรมของตัวละครในสถานการณ์ต่อไปนี้',
+                strand: 'ตอนที่ 2 • 5 ตัวเลือก (เลือก 2 คำตอบ)',
+                isQuiz: true, quizId: 'q28', quizType: 'multi', corrects: [0, 2],
+                passage: '"กานดาเห็นเพื่อนสนิทขโมยอุปกรณ์การเรียนของห้องไป แต่เธอไม่กล้าตักเตือนหรือบอกคุณครูเพราะกลัวเสียเพื่อน อีกทั้งยังช่วยพูดแก้ตัวแทนเพื่อนเมื่อคุณครูสอบถาม"',
+                choices: [
+                    '๑. ถือหาง',
+                    '๒. ตัดหางปล่อยวัด',
+                    '๓. เห็นกงจักรเป็นดอกบัว',
+                    '๔. น้ำท่วมปาก',
+                    '๕. ปิดทองหลังพระ'
+                ],
+                explanation: '<strong>เฉลย ข้อ ๑ และ ๓</strong> — "ถือหาง" (เข้าข้างคนผิด) และ "เห็นกงจักรเป็นดอกบัว" (เห็นผิดเป็นชอบ) ตรงกับพฤติกรรมที่ช่วยปกป้องและแก้ตัวแทนเพื่อนที่ทำผิด'
+            },
+            {
+                menuTitle: 'ข้อ 29 : หมวดสัมพันธ์กัน (โคลงสี่สุภาพ)',
+                title: 'ข้อ 29. เลือกคำประพันธ์ที่เหมาะสมในหมวด ก. และข้อคิดที่สอดคล้องในหมวด ข.',
+                strand: 'ตอนที่ 3 • หมวดสัมพันธ์กัน',
+                isQuiz: true, quizId: 'q29', quizType: 'match',
+                poem: [
+                    ['มีมิตรดีหนึ่งนั้น', 'ควรชม'],
+                    ['ยามทุกข์คอยปลอบประโลม', 'ช่วยชี้'],
+                    ['........................................', '.............'],
+                    ['ดีกว่าเพื่อนมากมี้', 'กลับทิ้งยามจน']
+                ],
+                groupA: [
+                    '๑. พาตัวออกห่างพ้น   ภัยพาล',
+                    '๒. ร่วมสุขทุกข์ชื่นบาน   จริงแท้',
+                    '๓. แนะนำสิ่งดีสม   ใจมั่น',
+                    '๔. ยามยากมิได้แล   ห่างเหิน'
+                ],
+                groupB: [
+                    '๑. มิตรแท้ย่อมไม่ทอดทิ้งกันในยามลำบาก',
+                    '๒. การคบเพื่อนจำนวนมากย่อมดีกว่ามีเพื่อนน้อย',
+                    '๓. ควรหลีกเลี่ยงการพูดคุยกับคนแปลกหน้า',
+                    '๔. ความร่ำรวยทำให้มีเพื่อนฝูงมากมาย'
+                ],
+                correctA: 1, correctB: 0,
+                explanation: '<strong>เฉลย หมวด ก. ข้อ ๒ และ หมวด ข. ข้อ ๑</strong> — บาทที่ ๓ ลงท้ายด้วยคำว่า "จริงแท้" (หรือคำเสียงโทตามฉันทลักษณ์) เพื่อเน้นความจริงใจของมิตรแท้ และสอดคล้องกับข้อคิดที่ว่า "มิตรแท้ย่อมไม่ทอดทิ้งกันในยามลำบาก"'
+            },
+            {
+                menuTitle: 'ข้อ 30 : ผสมผสาน 30 คะแนน! (ปรนัย + อัตนัย)',
+                title: '🔥 ข้อ 30. ข้อสอบรูปแบบผสมผสาน (ปรนัย 10 คะแนน + อัตนัย 20 คะแนน)',
+                strand: 'ตอนที่ 4 • ผสมผสาน (30.00 คะแนนเต็ม!)',
+                isQuiz: true, quizId: 'q30', quizType: 'revealOnly',
+                passage: '<strong>บทความเรื่อง “ขยะอิเล็กทรอนิกส์ (E-Waste) ภัยเงียบใกล้ตัว”</strong><br>ปัจจุบันอุปกรณ์อิเล็กทรอนิกส์ เช่น สมาร์ตโฟน แท็บเล็ต และแบตเตอรี่เสื่อมสภาพ มีปริมาณเพิ่มขึ้นอย่างรวดเร็ว เมื่อหมดอายุการใช้งานหากถูกทิ้งปะปนกับขยะทั่วไป สารเคมีอันตรายอย่างตะกั่วและปรอทอาจรั่วไหลสู่ดินและแหล่งน้ำ ส่งผลกระทบต่อสุขภาพของประชาชน ภาครัฐและเอกชนจึงจัดตั้งจุดรับทิ้งขยะอิเล็กทรอนิกส์ที่ได้มาตรฐานเพื่อนำไปรีไซเคิลอย่างปลอดภัย แต่ประชาชนจำนวนมากยังขาดความตระหนักและเลือกขายให้ร้านรับซื้อของเก่าที่แยกชิ้นส่วนไม่ถูกวิธี',
+                htmlExtra: `
+                    <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:14px; padding:12px 16px; margin-bottom:10px;">
+                        <strong>30.1 (ปรนัย 10 คะแนน)</strong> ข้อใดสรุปปัญหาและแนวทางแก้ไขจากบทความได้ถูกต้องที่สุด<br>
+                        <span style="display:block; margin-top:6px;">
+                            1) ขยะอิเล็กทรอนิกส์มีราคาแพงจึงควรเก็บสะสมไว้ในบ้าน &nbsp;|&nbsp;
+                            <strong>2) ขยะอิเล็กทรอนิกส์มีสารพิษอันตราย จึงควรนำไปทิ้งที่จุดรับทิ้งที่ได้มาตรฐานแทนการทิ้งปะปนกับขยะทั่วไป</strong><br>
+                            3) ร้านรับซื้อของเก่าทุกแห่งสามารถกำจัดสารตะกั่วและปรอทได้อย่างปลอดภัย &nbsp;|&nbsp;
+                            4) ควรยกเลิกการใช้สมาร์ตโฟนและแท็บเล็ตเพื่อลดขยะ
+                        </span>
+                    </div>
+                    <div style="background:#fffbeb; border:2px solid #fcd34d; border-radius:14px; padding:12px 16px;">
+                        <strong>30.2 (อัตนัย 20 คะแนน)</strong> ให้นักเรียนเขียนย่อความบทความข้างต้น และเสนอแนวทางรณรงค์ให้เพื่อนในโรงเรียนตระหนักถึงการทิ้งขยะอิเล็กทรอนิกส์อย่างถูกวิธี (ความยาว 5–7 บรรทัด)
+                    </div>
+                `,
+                explanation: '<strong>✅ เฉลยและเกณฑ์ให้คะแนน (30 คะแนน):</strong><br>• <strong>30.1 ตอบ ข้อ 2</strong> (10 คะแนน)<br>• <strong>30.2 แนวคำตอบอัตนัย (20 คะแนน):</strong><br><em>(ส่วนย่อความ 8 คะแนน):</em> บทความกล่าวถึงปัญหาขยะอิเล็กทรอนิกส์ที่เพิ่มขึ้นอย่างรวดเร็ว ซึ่งมีสารเคมีอันตรายต่อสิ่งแวดล้อมและสุขภาพ หากทิ้งปะปนกับขยะทั่วไปหรือแยกชิ้นส่วนไม่ถูกวิธี จึงควรนำไปทิ้งที่จุดรับทิ้งที่ได้มาตรฐานเพื่อรีไซเคิลอย่างปลอดภัย<br><em>(ส่วนเสนอแนวทาง 12 คะแนน):</em> ควรจัดตั้งจุดรับทิ้งขยะอิเล็กทรอนิกส์ภายในโรงเรียน ควบคู่กับการจัดกิจกรรมให้ความรู้ผ่านเสียงตามสายและโปสเตอร์ เพื่อปลูกฝังจิตสำนึกให้นักเรียนแยกทิ้งอย่างถูกต้อง'
+            },
+            {
+                type: 'cover',
+                menuTitle: '31. จบชุดติวแนวข้อสอบ ชุดที่ 2',
+                html: `
+                    <div style="max-width:760px; margin:auto;">
+                        <div style="display:flex; justify-content:center; gap:16px; align-items:center; margin-bottom:14px;">
+                            <div class="mascot-badge" style="width:94px; height:94px;"><img src="../assets/chibi-student-girl.jpg" alt="นักเรียนหญิง Chibi" /></div>
+                            <div class="mascot-badge" style="width:94px; height:94px; border-color:#0284c7; box-shadow:0 5px 0 #0369a1; animation-delay:0.4s;"><img src="../assets/chibi-student-boy.jpg" alt="นักเรียนชาย Chibi" /></div>
+                        </div>
+                        <h1 style="font-size:2.3rem; color:#0c4a6e; margin-bottom:14px;">ยอดเยี่ยม! ติวครบทั้ง 30 ข้อ (ชุดที่ 2) แล้ว 🎉</h1>
+                        <p style="font-size:1.15rem; color:#475569; margin-bottom:24px;">พร้อมลงสนามสอบ O-NET ภาษาไทย ม.3 อย่างมั่นใจ 100%!</p>
+                        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:24px;">
+                            <button class="btn btn-primary" style="padding:12px 24px; font-size:1rem;" onclick="goToSlide(0)">🔄 กลับหน้าแรกของสไลด์</button>
+                            <a class="btn btn-accent" style="padding:12px 24px; font-size:1rem;" href="10_ชุดข้อสอบนักเรียน_ONET_ภาษาไทย_ม3_ชุดที่2.html" target="_blank">📝 เปิดชุดข้อสอบนักเรียน</a>
+                            <a class="btn" style="background:#4f46e5; padding:12px 24px; font-size:1rem;" href="index.html">🏠 กลับศูนย์รวมสื่อ ม.3</a>
+                        </div>
+                        <div style="background:#ffffff; border:3px solid #f472b6; border-radius:20px; padding:10px 22px; display:inline-block; color:#be185d; font-weight:700; font-size:0.95rem;">
+                            👩‍🏫 ห้องเรียนครูเบ็ญจวรรณ สิงห์กุล | โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+        const multiState = {};
+        const matchState = {};
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.16) {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + duration + 0.02);
+        }
+        function playCorrectSound() {
+            playTone(523.25, 0.14, 'triangle', 0, 0.18);
+            playTone(659.25, 0.14, 'triangle', 0.09, 0.18);
+            playTone(783.99, 0.16, 'triangle', 0.18, 0.18);
+            playTone(1046.5, 0.32, 'triangle', 0.27, 0.2);
+        }
+        function playWrongSound() {
+            playTone(311.13, 0.18, 'sawtooth', 0, 0.08);
+            playTone(233.08, 0.28, 'sawtooth', 0.14, 0.08);
+        }
+        function playRevealSound() {
+            playTone(587.33, 0.12, 'sine', 0, 0.15);
+            playTone(783.99, 0.12, 'sine', 0.08, 0.15);
+            playTone(987.77, 0.24, 'sine', 0.16, 0.17);
+        }
+        function playClickSound() { playTone(660, 0.07, 'sine', 0, 0.1); }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+            btn.classList.toggle('muted', !soundEnabled);
+            if (soundEnabled) playClickSound();
+        }
+        function spawnSparkles(targetEl) {
+            const rect = targetEl ? targetEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const icons = ['✨', '⭐', '🌸', '🎉', '💫'];
+            for (let i = 0; i < 8; i++) {
+                const sp = document.createElement('span');
+                sp.className = 'sparkle-burst';
+                sp.textContent = icons[i % icons.length];
+                const angle = (Math.PI * 2 * i) / 8;
+                const dist = 55 + Math.random() * 45;
+                sp.style.left = cx + 'px';
+                sp.style.top = cy + 'px';
+                sp.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                sp.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 950);
+            }
+        }
+        function getChibiImg(idx) {
+            const imgs = ['../assets/chibi-student-girl.jpg', '../assets/chibi-student-boy.jpg', '../assets/chibi-teacher.jpg'];
+            return `<img src="${imgs[idx % imgs.length]}" alt="การ์ตูนนักเรียน Chibi" />`;
+        }
+
+        function renderSlides() {
+            const container = document.getElementById('slidesContainer');
+            const selector = document.getElementById('slideSelector');
+            container.innerHTML = '';
+            selector.innerHTML = '';
+
+            slidesData.forEach((s, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = s.menuTitle;
+                selector.appendChild(opt);
+
+                let bodyHtml = s.html || '';
+                if (s.isQuiz) {
+                    const passageHtml = s.passage ? `<div class="passage-box">${s.passage}</div>` : '';
+                    const poemHtml = s.poem
+                        ? `<div class="poem-box">${s.poem.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div>`
+                        : '';
+                    const extraHtml = s.htmlExtra || '';
+
+                    let interactiveHtml = '';
+                    if (s.quizType === 'single') {
+                        interactiveHtml = `<div class="choices-grid">${s.choices.map((c, i) => `
+                            <button class="choice-btn" id="${s.quizId}_c${i}" onclick="selectSingle('${s.quizId}', ${i}, ${s.correctIndex})">
+                                <span>${c}</span><span class="choice-status"></span>
+                            </button>`).join('')}</div>`;
+                    } else if (s.quizType === 'multi') {
+                        interactiveHtml = `
+                            <p style="font-size:0.95rem; color:#6d28d9; font-weight:700; margin-bottom:8px;">☑️ คลิกเลือก 2 คำตอบเพื่อตรวจผล</p>
+                            <div class="choices-grid">${s.choices.map((c, i) => `
+                            <button class="choice-btn" id="${s.quizId}_c${i}" onclick="toggleMulti('${s.quizId}', ${i}, ${JSON.stringify(s.corrects)})">
+                                <span>${c}</span><span class="choice-status"></span>
+                            </button>`).join('')}</div>`;
+                    } else if (s.quizType === 'match') {
+                        interactiveHtml = `
+                            <p style="font-size:0.95rem; color:#0369a1; font-weight:700; margin-bottom:8px;">🔗 เลือกคำตอบทั้งหมวด ก. และหมวด ข. อย่างละ 1 ข้อ</p>
+                            <div class="match-grid">
+                                <div class="match-col">
+                                    <h4>หมวด ก. (เลือก ๑ คำตอบ)</h4>
+                                    <div class="choices-grid" style="margin-bottom:0;">
+                                        ${s.groupA.map((c, i) => `
+                                            <button class="choice-btn" id="${s.quizId}_a${i}" onclick="selectMatch('${s.quizId}', 'a', ${i}, ${s.correctA}, ${s.correctB})">
+                                                <span>${c}</span><span class="choice-status"></span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="match-col">
+                                    <h4>หมวด ข. (เลือก ๑ คำตอบ)</h4>
+                                    <div class="choices-grid" style="margin-bottom:0;">
+                                        ${s.groupB.map((c, i) => `
+                                            <button class="choice-btn" id="${s.quizId}_b${i}" onclick="selectMatch('${s.quizId}', 'b', ${i}, ${s.correctA}, ${s.correctB})">
+                                                <span>${c}</span><span class="choice-status"></span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
+
+                    bodyHtml = `
+                        ${passageHtml}
+                        ${poemHtml}
+                        ${extraHtml}
+                        ${interactiveHtml}
+                        <div class="answer-panel" id="ans_${s.quizId}">${s.explanation}</div>
+                    `;
+                }
+
+                const slideEl = document.createElement('div');
+                slideEl.className = 'slide' + (s.type === 'cover' ? ' cover-slide' : '') + (idx === 0 ? ' active' : '');
+                slideEl.id = 'slide_' + idx;
+
+                if (s.type === 'cover') {
+                    slideEl.innerHTML = bodyHtml;
+                } else {
+                    const borderColors = ['#f472b6', '#f59e0b', '#0284c7', '#10b981'];
+                    const cornerDecos = ['🌸 🌼 ✨', '🍀 🦋 🌟', '🌻 📚 💡', '🌷 🎨 ⭐'];
+                    slideEl.innerHTML = `
+                        <div class="slide-header">
+                            <div class="slide-header-left">
+                                <div class="mascot-badge" style="border-color:${borderColors[idx % borderColors.length]}">${getChibiImg(idx)}</div>
+                                <div class="slide-title">${s.title}</div>
+                            </div>
+                            <div class="strand-tag">${s.strand}</div>
+                        </div>
+                        <div class="slide-body">${bodyHtml}</div>
+                        <div class="slide-footer">
+                            <span class="corner-deco">${cornerDecos[idx % cornerDecos.length]}</span>
+                            <div style="background:#ffffff; border:2px solid #f472b6; border-radius:16px; padding:6px 18px; display:inline-block; color:#be185d; font-weight:700; font-size:0.92rem; box-shadow:0 3px 0 #fbcfe8;">
+                                👩‍🏫 ครูเบ็ญจวรรณ สิงห์กุล | โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2
+                            </div>
+                            <span class="corner-deco">${cornerDecos[(idx + 1) % cornerDecos.length]}</span>
+                        </div>
+                    `;
+                }
+                container.appendChild(slideEl);
+            });
+            updateUI();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.slide').forEach((el, idx) => el.classList.toggle('active', idx === currentSlide));
+            document.getElementById('slideSelector').value = currentSlide;
+            document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slidesData.length}`;
+            const revealBtn = document.getElementById('globalRevealBtn');
+            revealBtn.style.display = slidesData[currentSlide].isQuiz ? 'inline-block' : 'none';
+        }
+
+        function nextSlide() { if (currentSlide < slidesData.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+        function goToSlide(idx) { currentSlide = parseInt(idx, 10); updateUI(); }
+
+        function selectSingle(qId, cIdx, correctIdx) {
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`${qId}_c${i}`);
+                btn.classList.remove('correct-revealed', 'wrong-selected');
+                btn.querySelector('.choice-status').textContent = '';
+            }
+            const clickedEl = document.getElementById(`${qId}_c${cIdx}`);
+            const correctEl = document.getElementById(`${qId}_c${correctIdx}`);
+            const panel = document.getElementById(`ans_${qId}`);
+            if (cIdx === correctIdx) {
+                clickedEl.classList.add('correct-revealed');
+                clickedEl.querySelector('.choice-status').textContent = '✅ ถูกต้อง!';
+                playCorrectSound();
+                spawnSparkles(clickedEl);
+            } else {
+                clickedEl.classList.add('wrong-selected');
+                clickedEl.querySelector('.choice-status').textContent = '❌ ยังไม่ถูก';
+                correctEl.classList.add('correct-revealed');
+                correctEl.querySelector('.choice-status').textContent = '✅ คำตอบที่ถูก';
+                playWrongSound();
+            }
+            panel.classList.add('visible');
+        }
+
+        function toggleMulti(qId, cIdx, corrects) {
+            if (!multiState[qId]) multiState[qId] = new Set();
+            const sel = multiState[qId];
+            const el = document.getElementById(`${qId}_c${cIdx}`);
+            if (sel.has(cIdx)) {
+                sel.delete(cIdx);
+                el.classList.remove('selected-multi');
+                el.querySelector('.choice-status').textContent = '';
+                playClickSound();
+            } else if (sel.size < 2) {
+                sel.add(cIdx);
+                el.classList.add('selected-multi');
+                el.querySelector('.choice-status').textContent = '☑️ เลือกแล้ว';
+                if (sel.size < 2) playClickSound();
+            }
+            if (sel.size === 2) {
+                let allCorrect = true;
+                for (let i = 0; i < 5; i++) {
+                    const btn = document.getElementById(`${qId}_c${i}`);
+                    btn.classList.remove('selected-multi', 'correct-revealed', 'wrong-selected');
+                    if (corrects.includes(i)) {
+                        btn.classList.add('correct-revealed');
+                        btn.querySelector('.choice-status').textContent = '✅ คำตอบที่ถูก';
+                        if (!sel.has(i)) allCorrect = false;
+                    } else if (sel.has(i)) {
+                        btn.classList.add('wrong-selected');
+                        btn.querySelector('.choice-status').textContent = '❌ ยังไม่ถูก';
+                        allCorrect = false;
+                    } else {
+                        btn.querySelector('.choice-status').textContent = '';
+                    }
+                }
+                if (allCorrect) {
+                    playCorrectSound();
+                    spawnSparkles(el);
+                } else {
+                    playWrongSound();
+                }
+                document.getElementById(`ans_${qId}`).classList.add('visible');
+            }
+        }
+
+        function selectMatch(qId, group, idx, correctA, correctB) {
+            if (!matchState[qId]) matchState[qId] = {};
+            matchState[qId][group] = idx;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`${qId}_${group}${i}`);
+                btn.classList.remove('selected-multi', 'correct-revealed', 'wrong-selected');
+                btn.querySelector('.choice-status').textContent = '';
+            }
+            const selBtn = document.getElementById(`${qId}_${group}${idx}`);
+            selBtn.classList.add('selected-multi');
+            selBtn.querySelector('.choice-status').textContent = '☑️ เลือกแล้ว';
+
+            if (matchState[qId].a !== undefined && matchState[qId].b !== undefined) {
+                const isAllCorrect = (matchState[qId].a === correctA && matchState[qId].b === correctB);
+                [['a', correctA], ['b', correctB]].forEach(([g, corr]) => {
+                    for (let i = 0; i < 4; i++) {
+                        const btn = document.getElementById(`${qId}_${g}${i}`);
+                        btn.classList.remove('selected-multi');
+                        if (i === corr) {
+                            btn.classList.add('correct-revealed');
+                            btn.querySelector('.choice-status').textContent = '✅ คำตอบที่ถูก';
+                        } else if (matchState[qId][g] === i) {
+                            btn.classList.add('wrong-selected');
+                            btn.querySelector('.choice-status').textContent = '❌ ยังไม่ถูก';
+                        }
+                    }
+                });
+                if (isAllCorrect) {
+                    playCorrectSound();
+                    spawnSparkles(selBtn);
+                } else {
+                    playWrongSound();
+                }
+                document.getElementById(`ans_${qId}`).classList.add('visible');
+            } else {
+                playClickSound();
+            }
+        }
+
+        function toggleCurrentAnswer() {
+            const s = slidesData[currentSlide];
+            if (!s.isQuiz) return;
+            const panel = document.getElementById(`ans_${s.quizId}`);
+            const isShowing = panel.classList.toggle('visible');
+            if (isShowing) {
+                playRevealSound();
+                spawnSparkles(document.getElementById('globalRevealBtn'));
+            } else {
+                playClickSound();
+            }
+            if (s.quizType === 'single') {
+                const correctEl = document.getElementById(`${s.quizId}_c${s.correctIndex}`);
+                correctEl.classList.toggle('correct-revealed', isShowing);
+                correctEl.querySelector('.choice-status').textContent = isShowing ? '✅ คำตอบที่ถูก' : '';
+            } else if (s.quizType === 'multi') {
+                s.corrects.forEach(idx => {
+                    const correctEl = document.getElementById(`${s.quizId}_c${idx}`);
+                    correctEl.classList.toggle('correct-revealed', isShowing);
+                    correctEl.querySelector('.choice-status').textContent = isShowing ? '✅ คำตอบที่ถูก' : '';
+                });
+            } else if (s.quizType === 'match') {
+                [['a', s.correctA], ['b', s.correctB]].forEach(([g, corr]) => {
+                    const correctEl = document.getElementById(`${s.quizId}_${g}${corr}`);
+                    correctEl.classList.toggle('correct-revealed', isShowing);
+                    correctEl.querySelector('.choice-status').textContent = isShowing ? '✅ คำตอบที่ถูก' : '';
+                });
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+            else if (e.key === ' ') { e.preventDefault(); toggleCurrentAnswer(); }
+        });
+
+        renderSlides();
+    </script>
+</body>
+</html>

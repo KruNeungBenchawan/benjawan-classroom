@@ -163,7 +163,7 @@
         if (
           !existingIds.has(item.id) &&
           (item.id.startsWith("thai-slide-") ||
-            ["onet-m3-2569", "onet-p6-2569", "m3-slide-2568-html", "m3-exam-2568-pdf", "thai-vocab-p1-p6", "thai-lit-m1-m3", "thai-games-p1-m3"].includes(item.id))
+            ["onet-m3-2569", "onet-p6-2569", "m3-slide-2568-html", "m3-exam-2568-pdf", "m3-slide-set2-html", "m3-exam-set2-html", "thai-vocab-p1-p6", "thai-lit-m1-m3", "thai-games-p1-m3"].includes(item.id))
         ) {
           parsed.resources.unshift(item);
         }

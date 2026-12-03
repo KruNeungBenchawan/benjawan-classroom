@@ -427,6 +427,32 @@ window.DEFAULT_CLASSROOM_DATA = {
       "pinned": false
     },
     {
+      "id": "m3-slide-set2-html",
+      "title": "สไลด์ติวแนวข้อสอบ O-NET ภาษาไทย ม.3 ชุดที่ 2 (30 ข้อ Interactive)",
+      "category": "media",
+      "type": "canva",
+      "subject": "ภาษาไทย",
+      "grade": "ม.3",
+      "year": "2569",
+      "url": "onet-thai-m3-2569/9_สไลด์ติวแนวข้อสอบ_ONET_ภาษาไทย_ม3_ชุดที่2.html",
+      "description": "สไลด์ติวข้อสอบชุดใหม่ 30 ข้อ ครบ 4 รูปแบบ พร้อมการ์ตูน Chibi ทุกหน้าและเสียงประกอบ",
+      "date": "2026-12-03",
+      "pinned": true
+    },
+    {
+      "id": "m3-exam-set2-html",
+      "title": "ชุดข้อสอบนักเรียน O-NET ภาษาไทย ม.3 ชุดที่ 2 (พร้อมพิมพ์ A4 + เฉลยครู)",
+      "category": "exams",
+      "type": "onet",
+      "subject": "ภาษาไทย",
+      "grade": "ม.3",
+      "year": "2569",
+      "url": "onet-thai-m3-2569/10_ชุดข้อสอบนักเรียน_ONET_ภาษาไทย_ม3_ชุดที่2.html",
+      "description": "แบบทดสอบเตรียมความพร้อม 30 ข้อ 100 คะแนน สำหรับพิมพ์แจกนักเรียนและเปิดเฉลยสำหรับครู",
+      "date": "2026-12-03",
+      "pinned": true
+    },
+    {
       "id": "thai-slide-m1-lang-01",
       "title": "สไลด์ม.1 (หลักภาษา): การอ่านออกเสียง",
       "category": "media",

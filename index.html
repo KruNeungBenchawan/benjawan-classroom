@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body>
   <!-- Teacher Mode Toolbar (visible only when Teacher Mode is active) -->
@@ -205,6 +205,9 @@
                   <div class="hero-stat-pill">
                     <strong id="statSubjects">0</strong> รายวิชา
                   </div>
+                  <button type="button" class="hero-stat-pill hero-visits-btn" id="visitStatsBtn" title="คลิกดูสถิติการเข้าชมเว็บไซต์">
+                    👁️ <strong id="statVisits">-</strong> เข้าชม
+                  </button>
                   <button type="button" class="hero-stat-pill hero-go-btn" id="heroExploreBtn">
                     ดูสื่อทั้งหมด →
                   </button>
@@ -479,7 +482,7 @@
         </section>
 
         <footer class="footer">
-          <p>© <span id="footerYear"></span> ห้องเรียนครูเบ็ญจวรรณ (นางสาวเบ็ญจวรรณ สิงห์กุล) — คลังสื่อการสอนและเอกสารออนไลน์</p>
+          <p>© <span id="footerYear"></span> ห้องเรียนครูเบ็ญจวรรณ (นางสาวเบ็ญจวรรณ สิงห์กุล) • ผู้เข้าชมเว็บไซต์ <strong id="footerVisits">-</strong> ครั้ง</p>
         </footer>
       </main>
     </div>
@@ -587,11 +590,45 @@
     </div>
   </div>
 
+  <!-- Modal: Visitor Statistics -->
+  <div id="statsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="statsModalTitle">📊 สถิติการเข้าใช้งานเว็บไซต์</h2>
+        <button class="modal-close" type="button" data-close-modal="statsModal" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-modal-grid">
+          <div class="stats-kpi-card kpi-total">
+            <span class="kpi-emoji">👥</span>
+            <strong id="modalTotalVisits">-</strong>
+            <span>เข้าชมทั้งหมด (ครั้ง)</span>
+          </div>
+          <div class="stats-kpi-card kpi-today">
+            <span class="kpi-emoji">📅</span>
+            <strong id="modalTodayVisits">-</strong>
+            <span>เข้าชมวันนี้ (ครั้ง)</span>
+          </div>
+          <div class="stats-kpi-card kpi-opens">
+            <span class="kpi-emoji">📖</span>
+            <strong id="modalResourceOpens">-</strong>
+            <span>เปิดดูสื่อ/บทเรียน (ครั้ง)</span>
+          </div>
+        </div>
+        <p class="stats-modal-note" id="statsSourceNote">กำลังเชื่อมต่อข้อมูลสถิติออนไลน์...</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="refreshStatsBtn">🔄 อัปเดตตัวเลข</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="statsModal">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="data.js?v=25"></script>
   <script src="effects.js?v=18"></script>
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

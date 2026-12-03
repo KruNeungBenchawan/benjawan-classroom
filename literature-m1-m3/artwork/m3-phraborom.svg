@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="morning" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#fbcfe8"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#morning)"/>
+  <!-- Arched classical window -->
+  <path d="M410,490 L410,200 A230,210 0 0,1 870,200 L870,490 Z" fill="#bae6fd" stroke="#92400e" stroke-width="14"/>
+  <path d="M490,480 L540,340 L590,480 Z M610,480 L645,300 L680,480 Z M710,480 L750,360 L790,480 Z" fill="#f59e0b" opacity="0.55"/>
+  <!-- Study desk -->
+  <rect y="485" width="1280" height="235" fill="url(#desk)"/>
+  <!-- Antique brass globe on left -->
+  <g transform="translate(260,290)">
+    <circle cx="95" cy="95" r="82" fill="#38bdf8" stroke="#b45309" stroke-width="6"/>
+    <path d="M45,70 Q85,45 120,80 T155,115 Q110,145 65,120 Z" fill="#22c55e" opacity="0.82"/>
+    <path d="M95,12 A88,88 0 0,1 95,178" fill="none" stroke="#d97706" stroke-width="8"/>
+    <rect x="87" y="178" width="16" height="32" fill="#d97706"/>
+    <ellipse cx="95" cy="212" rx="54" ry="12" fill="#b45309"/>
+  </g>
+  <!-- Cream parchment letter & fountain pen -->
+  <g transform="translate(495,515)">
+    <rect x="0" y="0" width="310" height="165" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+    <line x1="36" y1="38" x2="274" y2="38" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="36" y1="68" x2="255" y2="68" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="36" y1="98" x2="270" y2="98" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="36" y1="128" x2="210" y2="128" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="255" cy="128" r="18" fill="#dc2626"/>
+  </g>
+  <g transform="translate(760,475) rotate(-28)">
+    <rect x="0" y="0" width="160" height="14" rx="7" fill="#1e293b"/>
+    <polygon points="-24,7 0,1 0,13" fill="#fbbf24"/>
+  </g>
+  <!-- Stacked books on right -->
+  <g transform="translate(880,415)">
+    <rect x="0" y="55" width="210" height="36" rx="6" fill="#1d4ed8" stroke="#fbbf24" stroke-width="3"/>
+    <rect x="14" y="20" width="190" height="35" rx="6" fill="#be185d" stroke="#fbbf24" stroke-width="3"/>
+    <rect x="28" y="-14" width="170" height="34" rx="6" fill="#059669" stroke="#fbbf24" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="55%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#291206"/>
+    </linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="0.5" cy="0.45" r="0.48">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#wall)"/>
+  <!-- Wooden wall panels -->
+  <g stroke="#2a0f04" stroke-width="4" opacity="0.55">
+    <line x1="180" y1="0" x2="180" y2="520"/><line x1="1100" y1="0" x2="1100" y2="520"/>
+    <line x1="0" y1="490" x2="1280" y2="490"/>
+  </g>
+  <!-- Night window showing evening (ทุ่มเศษ) -->
+  <rect x="850" y="90" width="210" height="270" rx="12" fill="url(#night)" stroke="#d97706" stroke-width="8"/>
+  <line x1="955" y1="90" x2="955" y2="360" stroke="#b45309" stroke-width="6"/>
+  <line x1="850" y1="225" x2="1060" y2="225" stroke="#b45309" stroke-width="6"/>
+  <circle cx="995" cy="145" r="24" fill="#fef9c3"/>
+  <circle cx="905" cy="130" r="3" fill="#fff"/><circle cx="920" cy="180" r="2.5" fill="#fff"/>
+  <!-- Warm lamp glow -->
+  <circle cx="640" cy="310" r="360" fill="url(#lampGlow)"/>
+  <!-- Teak parlour table -->
+  <path d="M220,510 L1060,510 L1140,720 L140,720 Z" fill="#5c2808" stroke="#92400e" stroke-width="6"/>
+  <!-- Framed oval portrait (รูปถ่ายของแม่ลออ) -->
+  <g transform="translate(540,210)">
+    <rect x="-12" y="-12" width="204" height="264" rx="20" fill="#b45309" stroke="#fde047" stroke-width="4"/>
+    <rect x="4" y="4" width="172" height="232" rx="12" fill="#fffbeb"/>
+    <ellipse cx="90" cy="120" rx="68" ry="92" fill="#fce7f3" stroke="#d97706" stroke-width="4"/>
+    <circle cx="90" cy="96" r="28" fill="#fdba74"/>
+    <path d="M62,92 C62,64 118,64 118,92 C112,76 68,76 62,92 Z" fill="#1e293b"/>
+    <path d="M46,184 C52,146 128,146 134,184 Z" fill="#db2777"/>
+  </g>
+  <!-- Brass lamp on left -->
+  <g transform="translate(360,260)">
+    <ellipse cx="45" cy="238" rx="44" ry="12" fill="#d97706"/>
+    <rect x="38" y="110" width="14" height="128" fill="#f59e0b"/>
+    <polygon points="0,115 90,115 72,42 18,42" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+  </g>
+  <!-- Velvet ring box (แหวนของขวัญวันแต่งงาน) -->
+  <g transform="translate(790,445)">
+    <rect x="0" y="28" width="96" height="44" rx="10" fill="#881337" stroke="#fbbf24" stroke-width="3"/>
+    <path d="M4,28 L12,-14 L84,-14 L92,28 Z" fill="#9f1239" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="48" cy="22" r="14" fill="none" stroke="#fde047" stroke-width="5"/>
+    <polygon points="48,2 56,10 48,16 40,10" fill="#bae6fd"/>
+  </g>
+</svg>

@@ -26,7 +26,8 @@
     routeRegionIdx: 0,
     gameGrade: "all",
     activeGame: null, // null | quiz | vocab | timeline | detective
-    slides: { open: false, topicId: null, index: 0, fontScale: 100, showAnswer: false }
+    slides: { open: false, topicId: null, index: 0, fontScale: 100, showAnswer: false },
+    video: { topicId: null, sceneIdx: 0, playing: false, voiceOn: true }
   };
 
   const gameState = {
@@ -37,6 +38,7 @@
   };
 
   let audioCtx = null;
+  let videoTimer = null;
 
   function loadProgress() {
     try {
@@ -136,20 +138,119 @@
     }
   }
 
-  function speakThai(text) {
-    if (!("speechSynthesis" in window)) return;
+  function speakThai(text, onEnd) {
+    if (!("speechSynthesis" in window)) {
+      if (onEnd) onEnd();
+      return false;
+    }
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "th-TH";
-      utter.rate = 0.95;
+      utter.rate = 0.96;
       const voices = window.speechSynthesis.getVoices();
       const thVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("th"));
       if (thVoice) utter.voice = thVoice;
+      if (onEnd) utter.onend = onEnd;
       window.speechSynthesis.speak(utter);
+      return true;
     } catch {
-      // Ignore TTS errors
+      if (onEnd) onEnd();
+      return false;
     }
+  }
+
+  function stopSpeech() {
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
+  }
+
+  // ===== Animated Story Video Theater Engine =====
+  function buildVideoScenes(topic) {
+    const scenes = [
+      {
+        title: `บทนำ: ${topic.title}`,
+        text: `${topic.title} ประพันธ์โดย ${topic.author} — ${topic.background}`
+      },
+      ...topic.storySteps.map((step, i) => ({
+        title: `ลำดับเหตุการณ์ที่ ${i + 1}`,
+        text: step.replace(/^\d+\.\s*/, "")
+      })),
+      {
+        title: "ข้อคิดและคุณค่าสำคัญ",
+        text: `${topic.keyQuotes[0] ? `วรรคเด่น: “${topic.keyQuotes[0].quote}” — ` : ""}${topic.values.moral}`
+      }
+    ];
+    return scenes;
+  }
+
+  function stopVideoPlayback() {
+    viewState.video.playing = false;
+    if (videoTimer) {
+      clearTimeout(videoTimer);
+      videoTimer = null;
+    }
+    stopSpeech();
+  }
+
+  function playCurrentVideoScene() {
+    if (videoTimer) {
+      clearTimeout(videoTimer);
+      videoTimer = null;
+    }
+    const topic = DATA.TOPICS.find((t) => t.id === viewState.video.topicId);
+    if (!topic || !viewState.video.playing) return;
+    const scenes = buildVideoScenes(topic);
+    const cur = scenes[viewState.video.sceneIdx];
+
+    const advance = () => {
+      if (!viewState.video.playing || viewState.route !== "detail") return;
+      if (viewState.video.sceneIdx + 1 < scenes.length) {
+        viewState.video.sceneIdx += 1;
+        updateVideoDomOnly(topic, scenes);
+        playCurrentVideoScene();
+      } else {
+        viewState.video.playing = false;
+        updateVideoDomOnly(topic, scenes);
+      }
+    };
+
+    if (viewState.video.voiceOn && "speechSynthesis" in window) {
+      let advanced = false;
+      const safeAdvance = () => {
+        if (advanced) return;
+        advanced = true;
+        advance();
+      };
+      speakThai(`${cur.title}. ${cur.text}`, () => {
+        videoTimer = setTimeout(safeAdvance, 900);
+      });
+      videoTimer = setTimeout(safeAdvance, 14000);
+    } else {
+      videoTimer = setTimeout(advance, 5500);
+    }
+  }
+
+  function updateVideoDomOnly(topic, scenes) {
+    const screen = document.getElementById("videoScreen");
+    const badge = document.getElementById("videoSceneBadge");
+    const titleEl = document.getElementById("videoSubTitle");
+    const textEl = document.getElementById("videoSubText");
+    const progEl = document.getElementById("videoProgFill");
+    const playBtn = document.getElementById("videoPlayBtn");
+    if (!screen || !badge || !titleEl || !textEl || !progEl || !playBtn) return;
+
+    const idx = viewState.video.sceneIdx;
+    const cur = scenes[idx];
+    screen.classList.toggle("playing", viewState.video.playing);
+    badge.textContent = `🎬 ฉากที่ ${idx + 1} / ${scenes.length}`;
+    titleEl.textContent = cur.title;
+    textEl.textContent = cur.text;
+    progEl.style.width = `${Math.round(((idx + 1) / scenes.length) * 100)}%`;
+    playBtn.textContent = viewState.video.playing ? "⏸️ หยุดชั่วคราว" : "▶️ เล่นวิดีโอสรุป";
   }
 
   function getRankTitle(stars) {
@@ -173,6 +274,7 @@
 
   function navigate(route, opts = {}) {
     sfxClick();
+    stopVideoPlayback();
     viewState.route = route;
     if (opts.lessonsGrade) viewState.lessonsGrade = opts.lessonsGrade;
     if (opts.gameGrade) viewState.gameGrade = opts.gameGrade;
@@ -180,16 +282,42 @@
       viewState.detailTopicId = opts.detailTopicId;
       viewState.erawanStep = 0;
       viewState.routeRegionIdx = 0;
+      viewState.video.topicId = opts.detailTopicId;
+      viewState.video.sceneIdx = 0;
+      viewState.video.playing = Boolean(opts.autoPlayVideo);
     }
     if (opts.activeGame !== undefined) viewState.activeGame = opts.activeGame;
     syncHeader();
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (route === "detail" && opts.autoPlayVideo) {
+      setTimeout(() => {
+        const theater = document.getElementById("videoTheater");
+        if (theater) theater.scrollIntoView({ behavior: "smooth", block: "center" });
+        playCurrentVideoScene();
+      }, 180);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  // ===== Artwork Lightbox Modal =====
+  function openArtModal(src, title, caption) {
+    sfxClick();
+    document.getElementById("artModalImg").src = src;
+    document.getElementById("artModalTitle").textContent = title || "ภาพประกอบวรรณคดี";
+    document.getElementById("artModalCaption").textContent = caption || "";
+    document.getElementById("artModal").classList.remove("hidden");
+  }
+
+  function closeArtModal() {
+    document.getElementById("artModal").classList.add("hidden");
   }
 
   // ===== Classroom Interactive Slide Presenter =====
   function openSlides(topicId) {
     sfxClick();
+    stopVideoPlayback();
     viewState.slides = { open: true, topicId, index: 0, fontScale: 100, showAnswer: false };
     renderSlideModal();
   }
@@ -200,20 +328,21 @@
         tag: `สไลด์ 1/5 • ข้อมูลพื้นฐาน (${gradeLabel(t.grade)})`,
         title: `${t.icon} ${t.title}`,
         html: `
-          <p style="font-size:1.12em; color:#475569; margin:0 0 14px;">${escapeHtml(t.subtitle)}</p>
-          <div class="study-meta-grid" style="margin-top:0;">
-            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
-              <strong style="color:#1e527c;">✍️ ผู้แต่ง:</strong><br/>${escapeHtml(t.author)}
+          <div class="slide-cover-grid">
+            <div class="slide-cover-art">
+              <img src="${escapeHtml(t.artwork)}" alt="${escapeHtml(t.title)}" />
             </div>
-            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
-              <strong style="color:#1e527c;">⏳ สมัย:</strong><br/>${escapeHtml(t.era)}
+            <div>
+              <p style="font-size:1.05em; color:#475569; margin:0 0 10px;">${escapeHtml(t.subtitle)}</p>
+              <div class="box-card" style="padding:12px; box-shadow:none; background:#f8fafc; margin-bottom:8px;">
+                <strong style="color:#1e527c;">✍️ ผู้แต่ง:</strong> ${escapeHtml(t.author)}<br/>
+                <strong style="color:#1e527c;">⏳ สมัย:</strong> ${escapeHtml(t.era)}<br/>
+                <strong style="color:#1e527c;">📜 คำประพันธ์:</strong> ${escapeHtml(t.verseForm)}
+              </div>
+              <div class="box-card" style="padding:12px; box-shadow:none; background:#fffbeb; border-color:#f59e0b; font-size:0.94em;">
+                <strong>ความเป็นมา:</strong> ${escapeHtml(t.background)}
+              </div>
             </div>
-            <div class="box-card" style="padding:14px; box-shadow:none; background:#f8fafc;">
-              <strong style="color:#1e527c;">📜 ลักษณะคำประพันธ์:</strong><br/>${escapeHtml(t.verseForm)}
-            </div>
-          </div>
-          <div class="box-card" style="margin-top:14px; padding:14px; box-shadow:none; background:#fffbeb; border-color:#f59e0b;">
-            <strong>ความเป็นมาและจุดประสงค์:</strong> ${escapeHtml(t.background)}
           </div>
         `
       },
@@ -330,7 +459,7 @@
     canvas.innerHTML = `
       <div>
         <span class="slide-header-tag">${escapeHtml(cur.tag)}</span>
-        <h2 style="margin:10px 0 12px; color:#143857; font-size:1.65em;">${escapeHtml(cur.title)}</h2>
+        <h2 style="margin:10px 0 12px; color:#143857; font-size:1.6em;">${escapeHtml(cur.title)}</h2>
         <div>${cur.html}</div>
       </div>
       <div class="slide-footer-bar">
@@ -402,14 +531,14 @@
     return `
       <section class="hero-showcase">
         <div>
-          <span class="hero-badge">✨ สื่อการสอน &amp; เกมออนไลน์ต้นฉบับ • ห้องเรียนครูเบ็ญจวรรณ</span>
+          <span class="hero-badge">✨ สื่อการสอนต้นฉบับ • ภาพประกอบ + วิดีโอสรุป + 4 เกม</span>
           <h2 class="hero-title">อาณาจักรวรรณคดีไทย ม.1–ม.3</h2>
           <p class="hero-desc">
-            คลังบทเรียนวรรณคดีไทยฉบับเจาะลึกครบทั้ง 19 เรื่อง พร้อมแผนผังลำดับเหตุการณ์ บทเด่นถอดความ คุณค่า 4 ด้าน โหมดสไลด์สอนขึ้นจอ และเกมฝึกทักษะ 4 ด่าน
+            คลังบทเรียนวรรณคดีไทยฉบับเจาะลึกครบทั้ง 19 เรื่อง พร้อมภาพประกอบ 16:9 สวยงามทุกเรื่อง โรงภาพยนตร์วิดีโอสรุปเรื่องพร้อมเสียงบรรยายไทย สไลด์สอนขึ้นจอ และเกมฝึกทักษะ 4 ด่าน
           </p>
           <div class="hero-stats">
-            <span class="stat-chip">📚 19 เรื่องครบหลักสูตร ม.1–ม.3</span>
-            <span class="stat-chip">🖥️ สไลด์สอน 95 หน้า (5 หน้า/เรื่อง)</span>
+            <span class="stat-chip">🎨 20 ภาพประกอบต้นฉบับ 16:9</span>
+            <span class="stat-chip">🎬 19 วิดีโอสรุป + เสียงพากย์</span>
             <span class="stat-chip">📝 57 ข้อสอบ &amp; 66 คำศัพท์</span>
             <span class="stat-chip">🎮 4 เกม + เกียรติบัตร</span>
           </div>
@@ -420,18 +549,10 @@
         </div>
 
         <div class="hero-art-card">
-          <svg class="hero-art-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-            <circle cx="60" cy="60" r="54" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
-            <path d="M26 42C26 36 32 33 40 35L60 40L80 35C88 33 94 36 94 42V82C94 86 89 88 82 86L60 80L38 86C31 88 26 86 26 82V42Z" fill="#FFFFFF" stroke="#1E527C" stroke-width="3" />
-            <line x1="60" y1="40" x2="60" y2="80" stroke="#1E527C" stroke-width="2.5" />
-            <line x1="34" y1="48" x2="52" y2="51" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="34" y1="57" x2="52" y2="60" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="34" y1="66" x2="50" y2="69" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="68" y1="51" x2="86" y2="48" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="68" y1="60" x2="86" y2="57" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="70" y1="69" x2="86" y2="66" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M60 18L64 27L74 28L66 34L68 43L60 38L52 43L54 34L46 28L56 27L60 18Z" fill="#FBBF24" stroke="#B45309" stroke-width="2" />
-          </svg>
+          <div class="hero-artwork-frame" id="heroArtBtn" title="คลิกเพื่อชมภาพขนาดใหญ่">
+            <img src="${escapeHtml(DATA.HERO_ART)}" alt="ภาพประกอบอาณาจักรวรรณคดีไทย ม.1–ม.3" />
+            <span class="art-zoom-badge">🔍 ชมภาพขนาดใหญ่</span>
+          </div>
           <div class="hero-art-title">สารบัญวรรณคดีไทย ม.1–ม.3</div>
           <div class="hero-art-pills">
             <button type="button" class="hero-grade-mini" data-go-lessons="m1">
@@ -448,7 +569,7 @@
       </section>
 
       <div class="section-heading">
-        <h2><span>🧭</span> สารบัญบทเรียนแยกตามระดับชั้น (คลิกชื่อเรื่องเพื่ออ่านเจาะลึก)</h2>
+        <h2><span>🧭</span> สารบัญบทเรียนแยกตามระดับชั้น (คลิกชื่อเรื่องเพื่ออ่านเจาะลึก &amp; ดูวิดีโอ)</h2>
       </div>
       <section class="grades-grid">
         ${gradeCardsHtml}
@@ -503,7 +624,7 @@
 
     return `
       <div class="section-heading" style="margin-top:4px;">
-        <h2><span>📚</span> คลังบทเรียนเจาะลึก วรรณคดีไทย ม.1–ม.3 (19 เรื่อง)</h2>
+        <h2><span>📚</span> คลังบทเรียน ภาพประกอบ &amp; วิดีโอสรุป วรรณคดี ม.1–ม.3 (19 เรื่อง)</h2>
       </div>
 
       <div class="filter-bar">
@@ -533,10 +654,16 @@
                 .map(
                   (t) => `
               <article class="topic-card">
+                <div class="topic-art-box" data-open-detail="${escapeHtml(t.id)}">
+                  <img src="${escapeHtml(t.artwork)}" alt="${escapeHtml(t.title)}" />
+                  <div class="topic-art-overlay">
+                    <span class="topic-banner-badge">วรรณคดี ${gradeLabel(t.grade)}</span>
+                    <span style="font-family:'Mali',sans-serif; font-size:0.78rem; font-weight:700; background:rgba(15,23,42,0.8); padding:2px 9px; border-radius:999px;">🎬 มีวิดีโอสรุป</span>
+                  </div>
+                </div>
                 <div class="topic-banner banner-${escapeHtml(t.grade)}" data-open-detail="${escapeHtml(t.id)}">
                   <div class="topic-emblem">${t.icon}</div>
                   <div class="topic-banner-text">
-                    <span class="topic-banner-badge">วรรณคดี ${gradeLabel(t.grade)}</span>
                     <h3>${escapeHtml(t.title)}</h3>
                   </div>
                 </div>
@@ -551,8 +678,9 @@
                   </div>
                   <div class="topic-actions">
                     <button type="button" class="cta-btn btn-mint" data-open-detail="${escapeHtml(t.id)}">📖 อ่านเจาะลึก</button>
+                    <button type="button" class="cta-btn btn-primary" data-play-video-topic="${escapeHtml(t.id)}">🎬 วิดีโอสรุป</button>
                     <button type="button" class="cta-btn btn-soft" data-open-slides="${escapeHtml(t.id)}">🖥️ สอนขึ้นจอ</button>
-                    <button type="button" class="cta-btn btn-primary full-span" data-topic-quiz="${escapeHtml(t.id)}">🎯 ติวข้อสอบเรื่องนี้</button>
+                    <button type="button" class="cta-btn btn-secondary" data-topic-quiz="${escapeHtml(t.id)}">🎯 ติวข้อสอบ</button>
                   </div>
                 </div>
               </article>`
@@ -560,6 +688,59 @@
                 .join("")
             : `<div class="box-card" style="grid-column:1/-1; text-align:center;">ไม่พบเรื่องที่ตรงกับคำค้นหา "${escapeHtml(viewState.lessonsSearch)}"</div>`
         }
+      </section>
+    `;
+  }
+
+  function renderVideoTheater(topic) {
+    const scenes = buildVideoScenes(topic);
+    if (viewState.video.topicId !== topic.id) {
+      viewState.video.topicId = topic.id;
+      viewState.video.sceneIdx = 0;
+    }
+    const idx = Math.min(viewState.video.sceneIdx, scenes.length - 1);
+    const cur = scenes[idx];
+    const pct = Math.round(((idx + 1) / scenes.length) * 100);
+    const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(topic.videoQuery)}`;
+
+    return `
+      <section class="video-theater-card" id="videoTheater">
+        <div class="video-theater-head">
+          <div>
+            <h3 style="margin:0; font-size:1.22rem; color:#fde047;">🎬 โรงภาพยนตร์วรรณคดี: วิดีโอสรุปเรื่องพร้อมเสียงบรรยายไทย</h3>
+            <div style="font-size:0.88rem; color:#cbd5e1;">ชมภาพประกอบเคลื่อนไหวทีละฉากพร้อมเสียงพากย์ภาษาไทย หรือเปิดดูคลิปสอนเพิ่มเติมบน YouTube</div>
+          </div>
+          <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="yt-link-btn">
+            ▶️ ดูวิดีโอเสริมบน YouTube
+          </a>
+        </div>
+
+        <div class="video-screen ${viewState.video.playing ? "playing" : ""}" id="videoScreen">
+          <img src="${escapeHtml(topic.artwork)}" alt="${escapeHtml(topic.title)}" class="video-kenburns" />
+          <span class="video-scene-badge" id="videoSceneBadge">🎬 ฉากที่ ${idx + 1} / ${scenes.length}</span>
+          <div class="video-subtitle-bar">
+            <div class="video-subtitle-title" id="videoSubTitle">${escapeHtml(cur.title)}</div>
+            <div class="video-subtitle-text" id="videoSubText">${escapeHtml(cur.text)}</div>
+          </div>
+        </div>
+
+        <div class="video-progress">
+          <div class="video-progress-fill" id="videoProgFill" style="width:${pct}%"></div>
+        </div>
+
+        <div class="video-controls">
+          <div class="video-btn-row">
+            <button type="button" class="v-ctrl-btn v-ctrl-play" id="videoPlayBtn">
+              ${viewState.video.playing ? "⏸️ หยุดชั่วคราว" : "▶️ เล่นวิดีโอสรุป"}
+            </button>
+            <button type="button" class="v-ctrl-btn" id="videoPrevBtn">◀ ฉากก่อนหน้า</button>
+            <button type="button" class="v-ctrl-btn" id="videoNextBtn">ฉากถัดไป ▶</button>
+            <button type="button" class="v-ctrl-btn" id="videoRestartBtn">🔄 เริ่มฉาก 1</button>
+          </div>
+          <button type="button" class="v-ctrl-btn" id="videoVoiceBtn">
+            ${viewState.video.voiceOn ? "🔊 เสียงพากย์: เปิด" : "🔇 เสียงพากย์: ปิด"}
+          </button>
+        </div>
       </section>
     `;
   }
@@ -634,7 +815,17 @@
           <div class="study-meta-card"><span>คำประพันธ์</span><strong>${escapeHtml(topic.verseForm)}</strong></div>
           <div class="study-meta-card"><span>โครงสร้างฉันทลักษณ์</span><strong>${escapeHtml(topic.verseStructure)}</strong></div>
         </div>
+
+        <div class="study-art-banner" data-open-art-topic="${escapeHtml(topic.id)}" title="คลิกเพื่อชมภาพขนาดใหญ่">
+          <img src="${escapeHtml(topic.artwork)}" alt="${escapeHtml(topic.title)}" />
+          <div class="study-art-caption">
+            <span>🎨 ${escapeHtml(topic.artworkCaption)}</span>
+            <span style="background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px; font-weight:700;">🔍 ชมภาพใหญ่</span>
+          </div>
+        </div>
       </section>
+
+      ${renderVideoTheater(topic)}
 
       <section class="study-section">
         <h3>📝 1. ความเป็นมาและเรื่องย่อ</h3>
@@ -770,6 +961,7 @@
   }
 
   function startQuiz(grade = viewState.gameGrade, topicId = null) {
+    stopVideoPlayback();
     let pool = DATA.QUIZ_QUESTIONS.filter((q) => (grade === "all" || q.grade === grade) && (!topicId || q.topicId === topicId));
     if (pool.length < 6 && topicId) {
       const extra = DATA.QUIZ_QUESTIONS.filter((q) => q.topicId !== topicId && (grade === "all" || q.grade === grade));
@@ -847,6 +1039,7 @@
   }
 
   function startVocab(grade = viewState.gameGrade, mode = "match") {
+    stopVideoPlayback();
     const pool = DATA.VOCAB_LIST.filter((v) => grade === "all" || v.grade === grade);
     const pairs = shuffle(pool).slice(0, 6);
     gameState.vocab = {
@@ -970,6 +1163,7 @@
   }
 
   function startTimeline(missionId = null) {
+    stopVideoPlayback();
     const candidates = DATA.TIMELINE_MISSIONS.filter((m) => viewState.gameGrade === "all" || m.grade === viewState.gameGrade);
     const mission = DATA.TIMELINE_MISSIONS.find((m) => m.id === missionId) || candidates[0] || DATA.TIMELINE_MISSIONS[0];
     const items = mission.steps.map((text, idx) => ({ idx, text }));
@@ -1037,6 +1231,7 @@
   }
 
   function startDetective(grade = viewState.gameGrade) {
+    stopVideoPlayback();
     const pool = DATA.DETECTIVE_CASES.filter((c) => grade === "all" || c.grade === grade);
     const cases = shuffle(pool).slice(0, Math.min(6, pool.length));
     gameState.detective = { grade, cases, index: 0, clueLevel: 1, selected: null, scoreStars: 0, solvedCount: 0, finished: false };
@@ -1107,7 +1302,7 @@
                   <div>${escapeHtml(c.fact)}</div>
                   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
                     <button type="button" class="cta-btn btn-navy" id="detNextBtn">${st.index + 1 < st.cases.length ? "คดีถัดไป →" : "สรุปผลงานนักสืบ 🏆"}</button>
-                    ${topicRef ? `<button type="button" class="cta-btn btn-soft" data-open-detail="${escapeHtml(topicRef.id)}">📖 อ่านสรุปเรื่องนี้</button>` : ""}
+                    ${topicRef ? `<button type="button" class="cta-btn btn-soft" data-open-detail="${escapeHtml(topicRef.id)}">📖 อ่านสรุป &amp; ดูวิดีโอเรื่องนี้</button>` : ""}
                   </div>
                 </div>`
               : ""
@@ -1189,6 +1384,23 @@
     if (t.closest("#heroLessonsBtn")) { navigate("lessons"); return; }
     if (t.closest("#heroGamesBtn")) { viewState.activeGame = null; navigate("games"); return; }
 
+    if (t.closest("#heroArtBtn")) {
+      openArtModal(DATA.HERO_ART, "อาณาจักรวรรณคดีไทย ม.1–ม.3", "ภาพประกอบพาโนรามาอาณาจักรวรรณคดีไทย ห้องเรียนครูเบ็ญจวรรณ");
+      return;
+    }
+
+    const openArtTopic = t.closest("[data-open-art-topic]");
+    if (openArtTopic) {
+      const topic = DATA.TOPICS.find((x) => x.id === openArtTopic.dataset.openArtTopic);
+      if (topic) openArtModal(topic.artwork, topic.title, topic.artworkCaption);
+      return;
+    }
+
+    if (t.closest("#artCloseBtn") || t.id === "artModal") {
+      closeArtModal();
+      return;
+    }
+
     const goLessons = t.closest("[data-go-lessons]");
     if (goLessons) { navigate("lessons", { lessonsGrade: goLessons.dataset.goLessons }); return; }
 
@@ -1198,10 +1410,74 @@
     const openSlidesBtn = t.closest("[data-open-slides]");
     if (openSlidesBtn) { openSlides(openSlidesBtn.dataset.openSlides); return; }
 
+    const playVideoTopic = t.closest("[data-play-video-topic]");
+    if (playVideoTopic) {
+      navigate("detail", { detailTopicId: playVideoTopic.dataset.playVideoTopic, autoPlayVideo: true });
+      return;
+    }
+
     const detailBtn = t.closest("[data-open-detail]");
     if (detailBtn) { navigate("detail", { detailTopicId: detailBtn.dataset.openDetail }); return; }
 
     if (t.closest("#backToLessonsBtn")) { navigate("lessons"); return; }
+
+    // Video Theater Controls
+    if (t.closest("#videoPlayBtn")) {
+      const topic = DATA.TOPICS.find((x) => x.id === viewState.detailTopicId);
+      if (!topic) return;
+      const scenes = buildVideoScenes(topic);
+      if (viewState.video.playing) {
+        stopVideoPlayback();
+        updateVideoDomOnly(topic, scenes);
+      } else {
+        viewState.video.playing = true;
+        updateVideoDomOnly(topic, scenes);
+        playCurrentVideoScene();
+      }
+      return;
+    }
+
+    if (t.closest("#videoPrevBtn")) {
+      const topic = DATA.TOPICS.find((x) => x.id === viewState.detailTopicId);
+      if (!topic) return;
+      const scenes = buildVideoScenes(topic);
+      viewState.video.sceneIdx = (viewState.video.sceneIdx - 1 + scenes.length) % scenes.length;
+      updateVideoDomOnly(topic, scenes);
+      if (viewState.video.playing) playCurrentVideoScene();
+      else sfxClick();
+      return;
+    }
+
+    if (t.closest("#videoNextBtn")) {
+      const topic = DATA.TOPICS.find((x) => x.id === viewState.detailTopicId);
+      if (!topic) return;
+      const scenes = buildVideoScenes(topic);
+      viewState.video.sceneIdx = (viewState.video.sceneIdx + 1) % scenes.length;
+      updateVideoDomOnly(topic, scenes);
+      if (viewState.video.playing) playCurrentVideoScene();
+      else sfxClick();
+      return;
+    }
+
+    if (t.closest("#videoRestartBtn")) {
+      const topic = DATA.TOPICS.find((x) => x.id === viewState.detailTopicId);
+      if (!topic) return;
+      const scenes = buildVideoScenes(topic);
+      viewState.video.sceneIdx = 0;
+      viewState.video.playing = true;
+      updateVideoDomOnly(topic, scenes);
+      playCurrentVideoScene();
+      return;
+    }
+
+    if (t.closest("#videoVoiceBtn")) {
+      viewState.video.voiceOn = !viewState.video.voiceOn;
+      if (!viewState.video.voiceOn) stopSpeech();
+      const btn = document.getElementById("videoVoiceBtn");
+      if (btn) btn.textContent = viewState.video.voiceOn ? "🔊 เสียงพากย์: เปิด" : "🔇 เสียงพากย์: ปิด";
+      if (viewState.video.playing) playCurrentVideoScene();
+      return;
+    }
 
     const speakBtn = t.closest("[data-speak-text]");
     if (speakBtn) { speakThai(speakBtn.dataset.speakText); return; }
@@ -1481,6 +1757,10 @@
   document.getElementById("smCloseBtn").addEventListener("click", closeSlides);
 
   document.addEventListener("keydown", (e) => {
+    if (!document.getElementById("artModal").classList.contains("hidden") && e.key === "Escape") {
+      closeArtModal();
+      return;
+    }
     if (!viewState.slides.open) return;
     if (e.key === "Escape") closeSlides();
     else if (e.key === "ArrowLeft") stepSlides(-1);

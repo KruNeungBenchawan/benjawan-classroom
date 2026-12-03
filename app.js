@@ -474,7 +474,7 @@
   }
 
   function getCardChibiThumb(item) {
-    if (item.id === "thai-lit-m1-m3") return "assets/chibi-mascot.jpg";
+    if (item.id === "thai-lit-m1-m3") return "literature-m1-m3/artwork/art-hero.jpg";
     if (item.id === "thai-vocab-p1-p6") return "assets/chibi-student-boy.jpg";
     if ((item.subject || "").includes("ประวัติศาสตร์")) return "assets/chibi-history.jpg";
     if (item.category === "games") return "assets/chibi-games.jpg";

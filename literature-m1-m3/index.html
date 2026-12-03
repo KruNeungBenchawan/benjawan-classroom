@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="top-header no-print">
@@ -21,7 +21,7 @@
           <img src="../assets/logo-kruneung.png" alt="โลโก้ห้องเรียนครูเบ็ญจวรรณ" class="brand-logo" />
           <div>
             <h1 class="brand-title">อาณาจักรวรรณคดีไทย ม.1–ม.3</h1>
-            <p class="brand-sub">บทเรียนเจาะลึก 19 เรื่อง • สไลด์สอนขึ้นจอ • เกมฝึกทักษะ 4 ด่าน</p>
+            <p class="brand-sub">บทเรียนเจาะลึก 19 เรื่อง • ภาพประกอบต้นฉบับ • วิดีโอสรุป • 4 เกม</p>
           </div>
         </button>
 
@@ -74,6 +74,20 @@
   <footer class="app-footer no-print">
     ห้องเรียนครูเบ็ญจวรรณ (นางสาวเบ็ญจวรรณ สิงห์กุล) • โรงเรียนวัดราษฎร์บำรุง สพป.สระบุรี เขต 2
   </footer>
+
+  <!-- Full-Screen Artwork Lightbox Modal -->
+  <div id="artModal" class="art-modal hidden" role="dialog" aria-modal="true" aria-label="ภาพประกอบวรรณคดีขนาดใหญ่">
+    <div class="art-modal-inner">
+      <div class="art-modal-head">
+        <div id="artModalTitle" style="font-family:'Mali',sans-serif; font-weight:700;">ภาพประกอบวรรณคดี</div>
+        <button type="button" class="sm-btn sm-btn-close" id="artCloseBtn">✕ ปิด</button>
+      </div>
+      <div class="art-modal-body">
+        <img id="artModalImg" src="" alt="ภาพประกอบวรรณคดี" />
+      </div>
+      <div class="art-modal-caption" id="artModalCaption"></div>
+    </div>
+  </div>
 
   <!-- Classroom Interactive Slide Presenter Modal -->
   <div id="slideModal" class="slide-modal hidden" role="dialog" aria-modal="true" aria-label="โหมดสไลด์สอนขึ้นจอ">
@@ -130,7 +144,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

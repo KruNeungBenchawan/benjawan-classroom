@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="55%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.24" r="0.32">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#fde047" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="920" cy="170" r="240" fill="url(#sun)"/>
+  <circle cx="920" cy="170" r="58" fill="#fef9c3"/>
+  <!-- Distant misty mountains -->
+  <path d="M0,390 Q210,220 430,360 T880,310 T1280,370 L1280,540 L0,540 Z" fill="url(#mtn1)"/>
+  <path d="M0,440 Q280,310 560,410 T1060,360 L1280,430 L1280,560 L0,560 Z" fill="#065f46" opacity="0.82"/>
+  <!-- Waterfall cliffs & cascade -->
+  <path d="M510,290 L790,290 L850,480 L450,480 Z" fill="#475569"/>
+  <path d="M585,295 C590,370 575,420 575,480 L715,480 C710,415 700,365 705,295 Z" fill="#e0f2fe" opacity="0.92"/>
+  <path d="M605,305 C608,370 598,425 595,480 M645,300 C650,375 642,425 640,480 M682,305 C684,375 690,425 692,480" stroke="#7dd3fc" stroke-width="6" fill="none"/>
+  <!-- Sparkling forest stream -->
+  <path d="M0,530 C280,480 480,465 640,475 C830,485 1040,515 1280,550 L1280,720 L0,720 Z" fill="url(#water)"/>
+  <ellipse cx="645" cy="485" rx="145" ry="22" fill="#f0f9ff" opacity="0.68"/>
+  <!-- Forest banks & foliage -->
+  <path d="M0,450 C140,470 250,520 340,620 L0,720 Z" fill="#14532d"/>
+  <path d="M1280,460 C1120,485 980,540 880,660 L1280,720 Z" fill="#14532d"/>
+  <circle cx="140" cy="390" r="110" fill="#15803d"/>
+  <circle cx="240" cy="430" r="85" fill="#16a34a"/>
+  <circle cx="1130" cy="380" r="120" fill="#15803d"/>
+  <circle cx="1010" cy="435" r="90" fill="#22c55e" opacity="0.85"/>
+  <!-- Cute mouse-deer (กระจง) drinking near rocks -->
+  <ellipse cx="320" cy="595" rx="52" ry="22" fill="#64748b"/>
+  <g transform="translate(275,515)" fill="#b45309">
+    <ellipse cx="48" cy="48" rx="34" ry="20"/>
+    <path d="M72,38 L86,16 L96,20 L84,42 Z"/>
+    <ellipse cx="94" cy="18" rx="13" ry="9"/>
+    <path d="M88,10 L84,0 L92,8 Z" fill="#92400e"/>
+    <line x1="30" y1="62" x2="26" y2="85" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+    <line x1="46" y1="64" x2="46" y2="87" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+    <line x1="64" y1="62" x2="68" y2="84" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="98" cy="16" r="2.2" fill="#0f172a"/>
+  </g>
+  <!-- Fish (มัจฉา) & pink lotus (บุปผา) -->
+  <g fill="#f97316" opacity="0.9">
+    <ellipse cx="780" cy="610" rx="24" ry="9"/><polygon points="756,610 742,600 742,620"/>
+    <ellipse cx="860" cy="645" rx="18" ry="7"/><polygon points="842,645 831,638 831,652"/>
+  </g>
+  <g transform="translate(510,610)">
+    <ellipse cx="0" cy="14" rx="46" ry="12" fill="#16a34a"/>
+    <path d="M-24,8 Q0,-28 24,8 Q0,20 -24,8 Z" fill="#f472b6"/>
+    <path d="M-12,8 Q0,-34 12,8 Z" fill="#fbcfe8"/>
+  </g>
+  <!-- Tropical birds (วิหค) -->
+  <path d="M410,165 Q428,148 446,165 Q464,148 482,165" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M510,130 Q524,116 538,130 Q552,116 566,130" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M350,205 Q362,193 374,205 Q386,193 398,205" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

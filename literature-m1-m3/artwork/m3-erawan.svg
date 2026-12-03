@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="celestial" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#831843"/>
+      <stop offset="50%" stop-color="#db2777"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0.5" cy="0.46" r="0.45">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#fde047" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#celestial)"/>
+  <circle cx="640" cy="330" r="360" fill="url(#aura)"/>
+  <!-- Radiant golden sunrays -->
+  <g stroke="#fef08a" stroke-width="3" opacity="0.32">
+    <line x1="640" y1="330" x2="160" y2="60"/><line x1="640" y1="330" x2="400" y2="20"/>
+    <line x1="640" y1="330" x2="880" y2="20"/><line x1="640" y1="330" x2="1120" y2="60"/>
+    <line x1="640" y1="330" x2="1220" y2="280"/><line x1="640" y1="330" x2="60" y2="280"/>
+  </g>
+  <!-- Stylized majestic white 3-visible-head Erawan elephant motif -->
+  <g transform="translate(640,360)">
+    <!-- Left & right heads -->
+    <g transform="translate(-145,-20)">
+      <ellipse cx="0" cy="0" rx="58" ry="48" fill="#f8fafc" stroke="#d97706" stroke-width="4"/>
+      <path d="M-20,30 Q-55,90 -25,135" fill="none" stroke="#f8fafc" stroke-width="24" stroke-linecap="round"/>
+      <path d="M-32,20 Q-75,55 -55,90" fill="none" stroke="#fef08a" stroke-width="10" stroke-linecap="round"/>
+      <polygon points="0,-82 -20,-42 20,-42" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+    </g>
+    <g transform="translate(145,-20)">
+      <ellipse cx="0" cy="0" rx="58" ry="48" fill="#f8fafc" stroke="#d97706" stroke-width="4"/>
+      <path d="M20,30 Q55,90 25,135" fill="none" stroke="#f8fafc" stroke-width="24" stroke-linecap="round"/>
+      <path d="M32,20 Q75,55 55,90" fill="none" stroke="#fef08a" stroke-width="10" stroke-linecap="round"/>
+      <polygon points="0,-82 -20,-42 20,-42" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+    </g>
+    <!-- Center royal head & golden pavilion -->
+    <ellipse cx="0" cy="25" rx="90" ry="74" fill="#ffffff" stroke="#b45309" stroke-width="5"/>
+    <path d="M0,70 Q0,148 34,175" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round"/>
+    <path d="M-55,48 Q-105,115 -65,155" fill="none" stroke="#fef08a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M55,48 Q105,115 65,155" fill="none" stroke="#fef08a" stroke-width="14" stroke-linecap="round"/>
+    <polygon points="0,-145 -26,-52 26,-52" fill="#fbbf24" stroke="#92400e" stroke-width="4"/>
+    <rect x="-42" y="-56" width="84" height="26" rx="8" fill="#059669" stroke="#fde047" stroke-width="3"/>
+  </g>
+  <!-- Celestial clouds & pink lotus blossoms -->
+  <path d="M0,610 Q180,535 360,595 T720,585 T1080,605 T1280,580 L1280,720 L0,720 Z" fill="#fef3c7" opacity="0.92"/>
+  <g transform="translate(220,565)">
+    <path d="M-34,10 Q0,-36 34,10 Q0,24 -34,10 Z" fill="#f472b6"/>
+    <path d="M-16,10 Q0,-44 16,10 Z" fill="#fbcfe8"/>
+  </g>
+  <g transform="translate(1060,560)">
+    <path d="M-34,10 Q0,-36 34,10 Q0,24 -34,10 Z" fill="#f472b6"/>
+    <path d="M-16,10 Q0,-44 16,10 Z" fill="#fbcfe8"/>
+  </g>
+</svg>

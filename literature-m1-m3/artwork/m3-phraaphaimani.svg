@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0369a1"/>
+      <stop offset="55%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#fde047" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="470" fill="url(#sky)"/>
+  <rect y="450" width="1280" height="270" fill="url(#sea)"/>
+  <!-- Moon & reflection -->
+  <circle cx="910" cy="175" r="220" fill="url(#moonGlow)"/>
+  <circle cx="910" cy="175" r="68" fill="#fef9c3"/>
+  <ellipse cx="910" cy="520" rx="180" ry="18" fill="#fef08a" opacity="0.35"/>
+  <ellipse cx="910" cy="585" rx="120" ry="12" fill="#fef08a" opacity="0.25"/>
+  <!-- Stars -->
+  <g fill="#fef9c3" opacity="0.85">
+    <circle cx="190" cy="110" r="3"/><circle cx="340" cy="70" r="2.5"/><circle cx="540" cy="140" r="3.5"/>
+    <circle cx="710" cy="85" r="2"/><circle cx="1110" cy="120" r="3"/><circle cx="1180" cy="240" r="2.5"/>
+  </g>
+  <!-- Koh Kaeo Phitsadan rocky island -->
+  <path d="M120,465 C180,310 310,275 430,335 C490,365 550,410 610,465 Z" fill="#1e293b"/>
+  <path d="M230,310 Q275,245 335,285 Q380,255 415,320 Z" fill="#065f46"/>
+  <!-- Glowing golden magic flute (ปี่วิเศษ) & sound waves -->
+  <g transform="translate(380,295) rotate(-14)">
+    <rect x="0" y="0" width="220" height="16" rx="8" fill="#fbbf24" stroke="#fef9c3" stroke-width="2.5"/>
+    <circle cx="40" cy="8" r="3" fill="#78350f"/><circle cx="70" cy="8" r="3" fill="#78350f"/>
+    <circle cx="100" cy="8" r="3" fill="#78350f"/><circle cx="130" cy="8" r="3" fill="#78350f"/>
+  </g>
+  <g stroke="#fde047" fill="none" stroke-width="3" opacity="0.72">
+    <path d="M620,255 Q675,215 730,255 T840,255"/>
+    <path d="M640,295 Q695,255 750,295 T860,295" opacity="0.55"/>
+    <path d="M610,335 Q665,295 720,335 T830,335" opacity="0.4"/>
+  </g>
+  <!-- Ocean waves & friendly mermaid tail silhouette -->
+  <path d="M0,515 Q160,485 320,515 T640,515 T960,515 T1280,515" stroke="#7dd3fc" stroke-width="4" fill="none" opacity="0.55"/>
+  <path d="M0,580 Q180,550 360,580 T720,580 T1080,580 T1280,580" stroke="#bae6fd" stroke-width="3" fill="none" opacity="0.42"/>
+  <path d="M740,535 C765,495 790,510 780,555 C810,550 835,575 815,595 C790,580 765,585 740,535 Z" fill="#2dd4bf" opacity="0.9"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="twilight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="52%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.7"/>
+      <stop offset="45%" stop-color="#4338ca"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="460" fill="url(#twilight)"/>
+  <rect y="450" width="1280" height="270" fill="url(#river)"/>
+  <circle cx="640" cy="360" r="85" fill="#fef08a" opacity="0.88"/>
+  <!-- Misty forest bank ("เสือพึ่งป่า") -->
+  <path d="M0,455 C160,340 310,330 480,455 Z" fill="#1e293b"/>
+  <path d="M780,455 C960,320 1120,335 1280,455 Z" fill="#1e293b"/>
+  <!-- Tranquil riverside pavilion -->
+  <g transform="translate(860,245)">
+    <polygon points="150,0 20,85 280,85" fill="#78350f" stroke="#fde047" stroke-width="4"/>
+    <rect x="65" y="85" width="18" height="130" fill="#451a03"/>
+    <rect x="215" y="85" width="18" height="130" fill="#451a03"/>
+    <rect x="35" y="205" width="230" height="18" fill="#78350f"/>
+    <circle cx="150" cy="130" r="14" fill="#fef08a"/>
+  </g>
+  <!-- Calm wooden Thai boat ("น้ำพึ่งเรือ") -->
+  <g transform="translate(340,515)">
+    <path d="M0,18 Q135,62 270,18 L245,44 Q135,76 25,44 Z" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="115" cy="8" r="16" fill="#fde68a"/>
+    <path d="M90,32 Q115,14 140,32 Z" fill="#db2777"/>
+  </g>
+  <!-- Glowing ripples & lotus -->
+  <ellipse cx="475" cy="575" rx="180" ry="12" fill="none" stroke="#fde047" stroke-width="2.5" opacity="0.6"/>
+  <g transform="translate(930,610)">
+    <ellipse cx="0" cy="10" rx="38" ry="10" fill="#15803d"/>
+    <path d="M-20,6 Q0,-22 20,6 Z" fill="#f472b6"/>
+  </g>
+</svg>

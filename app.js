@@ -132,7 +132,16 @@
     catHeroPill: document.getElementById("catHeroPill"),
     catHeroTitle: document.getElementById("catHeroTitle"),
     catHeroDesc: document.getElementById("catHeroDesc"),
-    catCheerBtn: document.getElementById("catCheerBtn")
+    catCheerBtn: document.getElementById("catCheerBtn"),
+    visitStatsBtn: document.getElementById("visitStatsBtn"),
+    statVisits: document.getElementById("statVisits"),
+    footerVisits: document.getElementById("footerVisits"),
+    statsModal: document.getElementById("statsModal"),
+    modalTotalVisits: document.getElementById("modalTotalVisits"),
+    modalTodayVisits: document.getElementById("modalTodayVisits"),
+    modalResourceOpens: document.getElementById("modalResourceOpens"),
+    statsSourceNote: document.getElementById("statsSourceNote"),
+    refreshStatsBtn: document.getElementById("refreshStatsBtn")
   };
 
   function cloneDefaultData() {
@@ -679,12 +688,21 @@
 
   document.querySelectorAll(".onet-banner-card").forEach((card) => {
     card.addEventListener("click", (e) => {
+      trackResourceOpen();
       if (window.ClassroomFX) {
         window.ClassroomFX.playSparkle();
         window.ClassroomFX.spawnSparkles(e.clientX, e.clientY, 10);
       }
     });
   });
+
+  if (el.resourcesContainer) {
+    el.resourcesContainer.addEventListener("click", (e) => {
+      if (e.target.closest("a.btn-primary")) {
+        trackResourceOpen();
+      }
+    });
+  }
 
   if (el.refreshPageBtn) {
     el.refreshPageBtn.addEventListener("click", async () => {
@@ -985,7 +1003,146 @@
     }
   });
 
+  // Visitor Statistics (Global online counter + local fallback)
+  const COUNTER_API_BASE = "https://countapi.mileshilliard.com/api/v1";
+  const TOTAL_VISITS_KEY = "kruneung_benjawan_classroom_visits";
+  const RESOURCE_OPENS_KEY = "kruneung_benjawan_resource_opens";
+  const LOCAL_STATS_KEY = "benjawan_local_visit_stats_v1";
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}${m}${day}`;
+  }
+
+  function formatCount(n) {
+    if (typeof n !== "number" || Number.isNaN(n)) return "-";
+    return n.toLocaleString("th-TH");
+  }
+
+  function renderStatsNumbers(total, today, opens, noteText) {
+    if (el.statVisits) el.statVisits.textContent = formatCount(total);
+    if (el.footerVisits) el.footerVisits.textContent = formatCount(total);
+    if (el.modalTotalVisits) el.modalTotalVisits.textContent = formatCount(total);
+    if (el.modalTodayVisits) el.modalTodayVisits.textContent = formatCount(today);
+    if (el.modalResourceOpens) el.modalResourceOpens.textContent = formatCount(opens);
+    if (el.statsSourceNote && noteText) el.statsSourceNote.textContent = noteText;
+  }
+
+  function readLocalStats() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_STATS_KEY) || "{}");
+      const todayKey = getTodayKey();
+      return {
+        total: Number(raw.total) || 0,
+        today: raw.todayKey === todayKey ? (Number(raw.today) || 0) : 0,
+        opens: Number(raw.opens) || 0,
+        todayKey
+      };
+    } catch {
+      return { total: 0, today: 0, opens: 0, todayKey: getTodayKey() };
+    }
+  }
+
+  function writeLocalStats(stats) {
+    try {
+      localStorage.setItem(LOCAL_STATS_KEY, JSON.stringify(stats));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  async function fetchCounter(action, key) {
+    const res = await fetch(`${COUNTER_API_BASE}/${action}/${key}`);
+    if (res.status === 404 && action === "get") return 0;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Number(data.value) || 0;
+  }
+
+  async function loadVisitorStats(readOnly = false) {
+    const todayKey = getTodayKey();
+    const todayCounterKey = `kruneung_benjawan_visits_${todayKey}`;
+    const alreadyCounted = sessionStorage.getItem("benjawan_visit_counted_v1") === "1";
+    const action = !readOnly && !alreadyCounted ? "hit" : "get";
+
+    const local = readLocalStats();
+    if (!readOnly && !alreadyCounted) {
+      local.total += 1;
+      local.today += 1;
+      writeLocalStats(local);
+    }
+
+    try {
+      const [total, today, opens] = await Promise.all([
+        fetchCounter(action, TOTAL_VISITS_KEY),
+        fetchCounter(action, todayCounterKey),
+        fetchCounter("get", RESOURCE_OPENS_KEY)
+      ]);
+      if (action === "hit") {
+        sessionStorage.setItem("benjawan_visit_counted_v1", "1");
+      }
+      renderStatsNumbers(
+        total,
+        today,
+        opens,
+        `🌐 ข้อมูลสถิติออนไลน์รวมจากทุกอุปกรณ์ (อัปเดตล่าสุด ${new Date().toLocaleTimeString("th-TH")})`
+      );
+    } catch {
+      if (action === "hit") {
+        sessionStorage.setItem("benjawan_visit_counted_v1", "1");
+      }
+      renderStatsNumbers(
+        local.total,
+        local.today,
+        local.opens,
+        "📱 กำลังแสดงสถิติจากอุปกรณ์นี้ (เชื่อมต่อเน็ตเพื่อดูยอดรวมทุกเครื่อง)"
+      );
+    }
+  }
+
+  function trackResourceOpen() {
+    const local = readLocalStats();
+    local.opens += 1;
+    writeLocalStats(local);
+    try {
+      fetch(`${COUNTER_API_BASE}/hit/${RESOURCE_OPENS_KEY}`, { keepalive: true })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && el.modalResourceOpens) {
+            el.modalResourceOpens.textContent = formatCount(Number(d.value) || local.opens);
+          }
+        })
+        .catch(() => {});
+    } catch {
+      // ignore network error
+    }
+  }
+
+  if (el.visitStatsBtn && el.statsModal) {
+    el.visitStatsBtn.addEventListener("click", (e) => {
+      if (window.ClassroomFX) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        window.ClassroomFX.spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+        window.ClassroomFX.playChime();
+      }
+      openModal(el.statsModal);
+      loadVisitorStats(true);
+    });
+  }
+
+  if (el.refreshStatsBtn) {
+    el.refreshStatsBtn.addEventListener("click", () => {
+      if (window.ClassroomFX) window.ClassroomFX.playPop();
+      loadVisitorStats(true);
+      showToast("อัปเดตตัวเลขสถิติล่าสุดแล้ว 📊");
+    });
+  }
+
   // Init
   el.footerYear.textContent = new Date().getFullYear() + 543;
   renderAll();
+  loadVisitorStats(false);
 })();
